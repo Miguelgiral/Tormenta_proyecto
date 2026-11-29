@@ -181,3 +181,54 @@ de los equipos de la estación.
 - Registrar las anomalías sin sobrescribir la transcripción.
 - Verificar hashes y persistencia durante la implementación
   de la custodia.
+
+## HAL-004 — Esquema inicial de PostgreSQL
+
+Fecha de registro: 2026-11-29
+Rama: feature/HAL-004-modelo-datos
+Estado: esquema inicial ejecutado y comprobado parcialmente
+
+### Problema
+
+Implementar las referencias y la estructura de almacenamiento
+para originales, integración, eventos y anomalías.
+
+### Alternativas consideradas
+
+1. Instalar una instancia mediante Docker.
+2. Utilizar PostgreSQL 18 ya instalado en el equipo.
+
+### Decisión
+
+Utilizar la instalación local existente y mantener scripts SQL
+numerados en el repositorio para reproducir el esquema.
+
+Separar:
+- Referencias versionadas.
+- Contenido original y registros.
+- Ejecuciones de integración.
+- Eventos y anomalías.
+
+### Justificación
+
+La instalación existente permite avanzar sin preparar otra instancia.
+Los scripts conservan la definición del esquema en Git.
+
+Las claves foráneas relacionan los datos y las restricciones
+rechazan algunas combinaciones inválidas.
+
+### Comprobaciones realizadas
+
+- Ejecución satisfactoria de los tres scripts de creación.
+- Consulta de las seis tablas iniciales de referencia.
+- Rechazo de una puerta que conecta un módulo consigo mismo.
+- Rechazo de una tarjeta vinculada a una persona inexistente.
+- Las inserciones de prueba se revirtieron mediante ROLLBACK.
+
+### Pendientes
+
+- Cargar los datos mediante los componentes del sistema.
+- Conectar Java con PostgreSQL.
+- Implementar roles y protección de originales.
+- Añadir revisiones, correcciones, consultas y recepción en vivo.
+- Ampliar las comprobaciones al implementar esas capacidades.
