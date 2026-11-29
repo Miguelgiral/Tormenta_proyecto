@@ -14,17 +14,29 @@ responder consultas justificadas y conservar la trazabilidad de los datos.
 - C5: custodiar originales, registrar correcciones y reconstruir respuestas.
 - C6: generar el informe del caso.
 
-## Tecnologías
+## Tecnologías y responsabilidades
 
-| Tecnología | Responsabilidad propuesta |
+| Tecnología | Capacidad y responsabilidad |
 |---|---|
-| Haskell | Integración, validación y normalización |
-| Prolog | Inferencias y consultas justificadas |
-| Java | Recepción en vivo, simulador y custodia |
-| Elm | Aplicación de investigadores e informe |
-| Base de datos | Pendiente de selección |
+| Haskell | C1: integración, validación y normalización de evidencia |
+| Prolog | C2: consultas e inferencias justificadas |
+| Java | C3, C4 y C5: recepción en vivo, concurrencia y custodia |
+| Elm | C6: composición del informe e interfaz de investigación |
+| PostgreSQL | Persistencia de evidencia, versiones, consultas y respuestas |
 
-La arquitectura se definirá en la etapa HAL-002.
+Java coordinará los componentes y será el único con acceso directo
+a PostgreSQL.
+
+Elm se comunicará con Java mediante HTTP y JSON.
+Java se comunicará con Haskell y Prolog mediante mensajes JSON
+delimitados por líneas.
+
+## Documentación técnica
+
+- [Arquitectura](docs/arquitectura.md)
+- [Protocolo de comunicación](docs/protocolo.md)
+- [Modelo conceptual de datos](docs/modelo-datos.md)
+- [Bitácora de decisiones](docs/bitacora-decisiones.md)
 
 ## Estructura del proyecto
 
@@ -47,7 +59,12 @@ La bitácora se actualiza durante el desarrollo.
 
 ## Estado actual
 
-HAL-001: preparación de la estructura inicial.
+- HAL-001: estructura inicial integrada.
+- HAL-002: arquitectura, contratos iniciales y modelo conceptual documentados.
 
-El sistema todavía no es ejecutable. El comando de arranque
-se documentará cuando estén integrados los componentes.
+El sistema todavía no es ejecutable.
+PostgreSQL está seleccionado, pero su esquema y conexión
+se implementarán en HAL-004.
+
+El comando de arranque se documentará cuando estén integrados
+los componentes.

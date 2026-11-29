@@ -55,3 +55,79 @@ La integración y el arranque del sistema todavía no se han comprobado.
 - Definir la arquitectura y los contratos entre componentes en HAL-002.
 - Seleccionar y justificar la base de datos.
 - Incorporar los archivos originales en HAL-003.
+
+## HAL-002 — Arquitectura, contratos y modelo conceptual
+
+Fecha de registro: 2026-11-29
+Rama: feature/HAL-002-arquitectura-contratos
+Estado: diseño documentado, pendiente de implementación
+
+### Problema
+
+Distribuir las capacidades entre Haskell, Prolog, Java y Elm,
+definir su comunicación y elegir una base de datos.
+
+### Alternativas consideradas
+
+Distribución de capacidades:
+1. Elm gestiona la concurrencia y Java la persistencia.
+2. Java gestiona concurrencia y custodia; Elm compone el informe.
+
+Base de datos:
+1. SQLite.
+2. PostgreSQL.
+
+Comunicación:
+1. Intercambiar archivos manualmente.
+2. Usar HTTP entre Elm y Java, y JSON por entrada y salida estándar
+   entre Java, Haskell y Prolog.
+
+### Decisiones
+
+- Haskell asume C1: integración de evidencia.
+- Prolog asume C2: consultas e inferencias.
+- Java asume C3, C4 y C5: recepción, concurrencia y custodia.
+- Elm asume C6: composición del informe y ofrece la interfaz.
+- Se selecciona PostgreSQL.
+- Java será el único componente que acceda directamente a la base.
+- Los componentes se comunicarán automáticamente.
+- La implementación de PostgreSQL se realizará en HAL-004.
+
+### Justificación
+
+Java centraliza la coordinación de investigadores y las operaciones
+transaccionales compartidas.
+
+Elm tendrá lógica propia para organizar y componer el informe,
+de manera que sea responsable de una capacidad completa.
+
+Se elige PostgreSQL por sus transacciones, restricciones,
+control de concurrencia y administración de permisos.
+
+SQLite se descarta para este diseño porque se prefiere un servidor
+de base de datos con roles y acceso concurrente centralizado.
+Esto no significa que SQLite sea incapaz de implementar el proyecto.
+
+Se descarta el intercambio manual de archivos porque el enunciado
+exige comunicación sin intervención manual entre componentes.
+
+### Evidencia disponible
+
+Se revisó el enunciado completo y su rúbrica.
+
+Se documentaron:
+- Responsabilidades y flujos en arquitectura.md.
+- Convenciones y contratos iniciales en protocolo.md.
+- Entidades y reglas en modelo-datos.md.
+
+Estos documentos describen el diseño.
+Todavía no demuestran el funcionamiento de los componentes.
+
+### Comprobaciones pendientes
+
+- Comunicación JSON con Haskell y Prolog.
+- Conexión de Java con PostgreSQL.
+- Recuperación de lecturas después de una falla.
+- Consistencia de consultas concurrentes.
+- Reconstrucción de respuestas históricas.
+- Generación del informe mediante Elm.
