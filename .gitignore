@@ -1,0 +1,39 @@
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Archivos temporales
+*.tmp
+*.log
+*~
+
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+
+# Haskell
+dist/
+dist-newstyle/
+.stack-work/
+*.hi
+*.o
+
+# Java
+target/
+build/
+out/
+*.class
+
+# Elm
+elm-stuff/
+
+# Dependencias de herramientas JavaScript
+node_modules/
+
+# Datos generados durante la ejecución
+/datos/generados/
+/datos/runtime/
+
+/reportes/generados/
