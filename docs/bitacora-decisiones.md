@@ -131,3 +131,53 @@ Todavía no demuestran el funcionamiento de los componentes.
 - Consistencia de consultas concurrentes.
 - Reconstrucción de respuestas históricas.
 - Generación del informe mediante Elm.
+
+## HAL-003 — Incorporación de los datos del anexo
+
+Fecha de registro: 2026-11-29
+Rama: feature/HAL-003-datos-originales
+Estado: datos incorporados, integración pendiente
+
+### Problema
+
+Preparar los ocho archivos de entrada cuando el material recibido
+es un documento con el contenido de los archivos en su anexo A.
+
+### Alternativas consideradas
+
+1. Limpiar y reorganizar los datos antes de guardarlos.
+2. Conservar la transcripción y realizar la interpretación
+   durante la integración.
+
+### Decisión
+
+Conservar en datos/originales los ocho archivos transcritos
+desde el anexo, sin corregir valores ni eliminar duplicados.
+
+Documentar su procedencia en datos/README.md.
+
+El documento Word se conserva fuera del repositorio.
+
+### Justificación
+
+La limpieza previa podría ocultar problemas relevantes
+y dificultar explicar cómo se interpretó cada registro.
+
+Las líneas unidas de la transcripción podrían proceder del formato
+del documento. No se consideran automáticamente fallas
+de los equipos de la estación.
+
+### Comprobaciones realizadas
+
+- Revisión del contenido transcrito durante la preparación.
+- Se identificaron duplicados, registros corruptos, alias
+  y líneas unidas que requieren tratamiento posterior.
+- energia.json se interpretó con ConvertFrom-Json y se confirmó
+  que contiene cuatro registros.
+
+### Pendientes
+
+- Implementar la validación y normalización en Haskell.
+- Registrar las anomalías sin sobrescribir la transcripción.
+- Verificar hashes y persistencia durante la implementación
+  de la custodia.
