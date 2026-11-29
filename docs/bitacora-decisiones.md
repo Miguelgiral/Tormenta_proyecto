@@ -232,3 +232,32 @@ rechazan algunas combinaciones inválidas.
 - Implementar roles y protección de originales.
 - Añadir revisiones, correcciones, consultas y recepción en vivo.
 - Ampliar las comprobaciones al implementar esas capacidades.
+
+## HAL-005 — Custodia inicial y permisos
+
+Fecha de registro: 2026-11-29
+Rama: feature/HAL-005-custodia-evidencia
+Estado: protección inicial implementada
+
+### Decisión
+
+Combinar comprobación de SHA-256, triggers contra modificaciones
+y un rol de aplicación con permisos limitados.
+
+Se descarta usar únicamente hashes porque no restringen
+las operaciones de escritura.
+
+### Comprobaciones
+
+- Hash incorrecto rechazado.
+- Fuente con hash correcto insertada.
+- Actualización y eliminación rechazadas.
+- Datos de prueba revertidos con ROLLBACK.
+- halley_app tiene SELECT e INSERT sobre fuente,
+  pero no UPDATE, DELETE ni TRUNCATE.
+
+### Límites y pendientes
+
+Un administrador puede modificar la base.
+Faltan verificaciones de los demás triggers, la cuenta de conexión,
+las correcciones y la reconstrucción de respuestas históricas.
