@@ -1,0 +1,62 @@
+# Base de datos de Halley-7
+
+Motor utilizado: PostgreSQL 18.
+Base de datos: halley7.
+Esquema: halley.
+
+## Crear la base
+
+Conectarse a la base postgres con un usuario autorizado y ejecutar:
+
+```sql
+CREATE DATABASE halley7 ENCODING 'UTF8' TEMPLATE template0;
+```
+
+## Ejecutar los scripts
+
+Desde la raíz del repositorio, ejecutar los archivos en este orden:
+
+1. 001_esquema.sql
+2. 002_evidencia.sql
+3. 003_eventos_anomalias.sql
+
+Ejemplo en PowerShell con PostgreSQL instalado en Windows:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" `
+  -h 127.0.0.1 -p 5432 -U postgres -d halley7 `
+  -W -v ON_ERROR_STOP=1 -f "database/001_esquema.sql"
+```
+
+Cambiar el nombre del archivo para ejecutar los scripts siguientes.
+
+La ruta del ejecutable, el puerto y el usuario pueden variar
+según la instalación local.
+
+Cada script se ejecuta una sola vez sobre una base nueva.
+No volver a ejecutar un script ya aplicado.
+
+Los scripts usan transacciones y ON_ERROR_STOP detiene la ejecución
+si ocurre un error. Ante un error, revisar su causa antes de reintentar.
+
+## Alcance actual
+
+Se han definido:
+- Referencias versionadas de personas, tarjetas, módulos y puertas.
+- Permisos de acceso por tarjeta.
+- Fuentes originales y rangos de registros.
+- Ejecuciones de integración.
+- Eventos normalizados y sus registros de origen.
+- Anomalías y sus relaciones.
+
+Todavía no se han cargado los datos del caso ni conectado Java.
+
+La custodia, las correcciones, las revisiones, las consultas,
+las suscripciones y la recepción en vivo se implementarán
+en sus respectivas etapas.
+
+## Credenciales
+
+Las contraseñas no se guardan en estos scripts ni en Git.
+El uso local de postgres es provisional; se crearán roles
+con permisos específicos durante la implementación de custodia.

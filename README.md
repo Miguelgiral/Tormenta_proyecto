@@ -47,6 +47,7 @@ delimitados por líneas.
 - datos/originales: fuentes originales sin modificaciones.
 - docs: arquitectura y bitácora de decisiones.
 - scripts: herramientas de arranque.
+- database: scripts SQL e instrucciones de PostgreSQL.
 
 ## Trabajo con Git
 
@@ -59,12 +60,21 @@ La bitácora se actualiza durante el desarrollo.
 
 ## Estado actual
 
+## Estado actual
+
 - HAL-001: estructura inicial integrada.
 - HAL-002: arquitectura, contratos iniciales y modelo conceptual documentados.
+- HAL-003: ocho archivos del anexo incorporados y procedencia documentada.
+- HAL-004: esquema inicial de PostgreSQL creado y ejecutado.
+  Incluye referencias, fuentes, registros, integración, eventos y anomalías.
+  Se comprobaron dos restricciones con datos de prueba revertidos.
 
-El sistema todavía no es ejecutable.
-PostgreSQL está seleccionado, pero su esquema y conexión
-se implementarán en HAL-004.
+Todavía no se han cargado los datos del caso en PostgreSQL
+ni se ha implementado la conexión con Java.
 
+El sistema completo todavía no es ejecutable.
 El comando de arranque se documentará cuando estén integrados
 los componentes.
+
+Las instrucciones de preparación de PostgreSQL están en
+[database/README.md](database/README.md).
