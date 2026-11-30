@@ -37,3 +37,6 @@ node_modules/
 /datos/runtime/
 
 /reportes/generados/
+
+# Bibliotecas descargadas por scripts/preparar-java.ps1
+/java/lib/
