@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halley-7 · Investigación</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #101827;
+      color: #e5edf7;
+      font-family: system-ui, sans-serif;
+    }
+    .page { max-width: 1440px; margin: auto; padding: 32px 24px; }
+    h1 { margin-bottom: 8px; color: #81d4fa; }
+    h2 { font-size: 20px; }
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    input, select, button {
+      padding: 10px 12px;
+      border: 1px solid #45556d;
+      border-radius: 6px;
+      background: #1c2a40;
+      color: #e5edf7;
+      font: inherit;
+    }
+    input { flex: 1; min-width: 240px; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #314057;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    th { background: #1c2a40; }
+    td:last-child { max-width: 600px; }
+    .muted { color: #a5b4c9; font-size: 12px; margin-top: 6px; }
+    .notice { color: #b9cce2; line-height: 1.5; }
+    .error { padding: 12px; background: #612b36; border-radius: 6px; }
+    @media (max-width: 700px) {
+      .page { padding: 16px; overflow-x: auto; }
+      table { min-width: 750px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="/elm.js"></script>
+  <script>
+    Elm.Main.init({ node: document.getElementById("app") });
+  </script>
+</body>
+</html>

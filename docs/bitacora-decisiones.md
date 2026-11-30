@@ -730,3 +730,30 @@ Escuchar únicamente en 127.0.0.1.
 Interfaz Elm, consultas Prolog mediante HTTP, autenticación,
 sesiones, alertas y pruebas de concurrencia.
 Las integraciones todavía no son revisiones publicadas inmutables.
+
+## HAL-020 — Interfaz inicial Elm
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-020-interfaz-elm
+Estado: interfaz de cronología conectada
+
+### Decisiones
+
+Usar Elm para gestionar carga, selección de integración,
+filtrado y presentación de eventos.
+
+Servir la interfaz mediante un servidor local Node que redirige
+las solicitudes /api/ a Java.
+
+### Comprobaciones
+
+- Compilación satisfactoria de Elm.
+- Carga de la cronología desde PostgreSQL mediante la API Java.
+- Visualización de 56 eventos.
+- Filtro temperature_reading: 14 eventos.
+
+### Pendientes
+
+Consultas desde la interfaz, anomalías y evidencias detalladas.
+Composición del informe en Elm para completar C6.
+Sesiones, alertas y manejo de revisiones compartidas.

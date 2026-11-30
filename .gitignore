@@ -40,3 +40,6 @@ node_modules/
 
 # Bibliotecas descargadas por scripts/preparar-java.ps1
 /java/lib/
+
+# JavaScript generado por Elm
+/elm/public/elm.js
