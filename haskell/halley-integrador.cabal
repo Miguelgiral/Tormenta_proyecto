@@ -22,6 +22,7 @@ library
         Halley.CrossChecks
         Halley.Timeline
         Halley.Json
+        Halley.Live
     build-depends:
         base >= 4.18 && < 5,
         text >= 2.0 && < 3,
@@ -42,5 +43,17 @@ executable halley-integrador
         bytestring,
         aeson,
         filepath
+    default-language: Haskell2010
+    ghc-options: -Wall
+
+executable halley-live
+    hs-source-dirs: app
+    main-is: LiveMain.hs
+    build-depends:
+        base >= 4.18 && < 5,
+        halley-integrador,
+        text,
+        bytestring,
+        aeson
     default-language: Haskell2010
     ghc-options: -Wall

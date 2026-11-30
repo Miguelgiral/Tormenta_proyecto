@@ -163,7 +163,16 @@ public final class CaseReportData {
                     FROM halley.consulta_ejecucion q
                     JOIN halley.respuesta_ejecucion r
                         ON r.consulta_id = q.id
-                    WHERE q.integracion_id = ?
+                    WHERE q.integracion_id IN (
+                        WITH RECURSIVE linaje(id) AS (
+                            SELECT CAST(? AS BIGINT)
+                            UNION
+                            SELECT p.padre_id
+                            FROM halley.integracion_padre p
+                            JOIN linaje l ON l.id = p.integracion_id
+                        )
+                        SELECT id FROM linaje
+                    )
                     ORDER BY q.creada_en, q.id
                     """, integrationId));
 

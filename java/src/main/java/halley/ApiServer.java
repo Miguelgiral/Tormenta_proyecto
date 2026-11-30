@@ -256,10 +256,12 @@ public final class ApiServer {
 
         try (Connection connection = connect();
              PreparedStatement statement = connection.prepareStatement("""
-                     SELECT id, version_referencia_id, finalizada_en
-                     FROM halley.integracion
-                     WHERE estado = 'completada'
-                     ORDER BY id DESC
+                     SELECT i.id, i.version_referencia_id, i.finalizada_en
+                     FROM halley.integracion i
+                     LEFT JOIN halley.estado_investigacion s
+                       ON s.id = 1 AND s.integracion_id = i.id
+                     WHERE i.estado = 'completada'
+                     ORDER BY (s.id IS NOT NULL) DESC, i.id DESC
                      LIMIT 50
                      """);
              ResultSet result = statement.executeQuery()) {

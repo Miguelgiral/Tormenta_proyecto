@@ -25,6 +25,10 @@ Desde la raíz del repositorio, ejecutar los archivos en este orden:
 7. 007_referencias_integracion.sql
 8. 008_consultas_respuestas.sql
 9. 009_recepcion_vivo.sql
+10. 010_publicacion_vivo.sql
+
+La comprobación del procesamiento está en
+verificar_procesamiento_vivo.sql.
 
 Después de crear halley_java, configurar su contraseña con
 \password halley_java desde una sesión administrativa de psql.
