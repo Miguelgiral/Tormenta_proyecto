@@ -90,6 +90,44 @@ public final class ApiServer {
         try {
             String path = exchange.getRequestURI().getPath();
 
+            if ("/api/readings".equals(path)) {
+                if (!"POST".equals(exchange.getRequestMethod())) {
+                    methodNotAllowed(exchange, "POST");
+                    return;
+                }
+
+                String contentType =
+                        exchange.getRequestHeaders().getFirst("Content-Type");
+
+                if (contentType == null
+                        || !contentType.split(";", 2)[0].strip()
+                                .equalsIgnoreCase("application/json")) {
+                    sendError(exchange, 415,
+                            "Utiliza Content-Type: application/json.");
+                    return;
+                }
+
+                byte[] body = exchange.getRequestBody()
+                        .readNBytes(MAX_BODY_BYTES + 1);
+
+                if (body.length > MAX_BODY_BYTES) {
+                    sendError(exchange, 413,
+                            "La lectura supera el tamaño permitido.");
+                    return;
+                }
+
+                try {
+                    ObjectNode receipt = new LiveReceiver(password).receive(body);
+                    send(exchange,
+                            receipt.path("duplicate").asBoolean() ? 200 : 201,
+                            receipt);
+                } catch (LiveReceiver.Conflict conflict) {
+                    sendError(exchange, 409, conflict.getMessage());
+                }
+
+                return;
+            }
+
             if ("/api/queries".equals(path)) {
                 if (!"POST".equals(exchange.getRequestMethod())) {
                     methodNotAllowed(exchange, "POST");
