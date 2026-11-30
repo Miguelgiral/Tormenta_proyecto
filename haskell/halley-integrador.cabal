@@ -1,0 +1,16 @@
+cabal-version: 3.0
+name: halley-integrador
+version: 0.1.0.0
+build-type: Simple
+
+library
+    hs-source-dirs: src
+    exposed-modules:
+        Halley.Types
+        Halley.Validation
+    build-depends:
+        base >= 4.18 && < 5,
+        text >= 2.0 && < 3,
+        time >= 1.12 && < 2
+    default-language: Haskell2010
+    ghc-options: -Wall

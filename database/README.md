@@ -19,6 +19,8 @@ Desde la raíz del repositorio, ejecutar los archivos en este orden:
 1. 001_esquema.sql
 2. 002_evidencia.sql
 3. 003_eventos_anomalias.sql
+4. 004_custodia.sql
+5. 005_permisos.sql
 
 Ejemplo en PowerShell con PostgreSQL instalado en Windows:
 
@@ -60,3 +62,24 @@ en sus respectivas etapas.
 Las contraseñas no se guardan en estos scripts ni en Git.
 El uso local de postgres es provisional; se crearán roles
 con permisos específicos durante la implementación de custodia.
+
+## Custodia inicial
+
+El hash SHA-256 de cada fuente debe coincidir con su contenido.
+
+Los triggers rechazan UPDATE, DELETE y TRUNCATE sobre fuentes
+y registros originales.
+
+El rol halley_app permite lectura e inserción, pero no modificación,
+eliminación ni vaciado de fuentes. No tiene inicio de sesión.
+
+Estas medidas restringen la aplicación; un administrador de PostgreSQL
+conserva la capacidad de alterar la configuración y los datos.
+
+Verificaciones realizadas:
+- Rechazo de un hash incorrecto.
+- Inserción de una fuente con hash correcto.
+- Rechazo de actualización y eliminación de la fuente.
+- Comprobación de permisos del rol sobre halley.fuente.
+
+No se han comprobado todavía todos los triggers.
