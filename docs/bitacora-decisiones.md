@@ -435,3 +435,37 @@ las contradicciones posibles.
 
 Faltan la validación conjunta de accesos, la persistencia
 de los resultados y la comunicación automática entre componentes.
+
+## HAL-011 — Referencias y permisos en Prolog
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-011-base-prolog
+Estado: carga de referencias y consulta básica implementadas
+
+### Decisión
+
+Cargar estacion.csv y personal.csv mediante predicados.
+Pasar las referencias como argumentos, sin assert ni retract.
+
+Representar las conexiones físicas en ambos sentidos.
+Distinguir tarjeta autorizada, sin permiso y desconocida.
+
+La titularidad de una tarjeta no identifica a quien la usó.
+
+### Comprobaciones
+
+- Carga satisfactoria de las ocho puertas.
+- IV-07 tiene permiso registrado para P4.
+- DV-02 no tiene permiso registrado para P4.
+- Una tarjeta inexistente devuelve desconocido.
+
+### Límites y pendientes
+
+El lector Prolog requiere referencias con estructura válida.
+La integración y los registros problemáticos corresponden a Haskell.
+
+La consulta de permisos no valida todavía la existencia de la puerta.
+No evalúa apagones, palanca de emergencia ni recorridos.
+
+La carga directa desde CSV es provisional:
+la comunicación automática recibirá referencias versionadas desde Java.
