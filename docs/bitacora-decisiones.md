@@ -261,3 +261,35 @@ las operaciones de escritura.
 Un administrador puede modificar la base.
 Faltan verificaciones de los demás triggers, la cuenta de conexión,
 las correcciones y la reconstrucción de respuestas históricas.
+
+## HAL-006 — Tipos y validaciones de Haskell
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-006-tipos-haskell
+Estado: implementado y compilado
+
+### Decisión
+
+Representar fuentes, registros, eventos, tiempos y anomalías
+mediante tipos algebraicos e identificadores diferenciados.
+
+Usar funciones puras que devuelven Either para validar rangos
+de bytes, intervalos temporales y cantidades de personas.
+
+Se descarta representar todos los eventos como cadenas sin estructura,
+porque dificultaría distinguir sus datos y detectar errores.
+
+### Comprobaciones
+
+- Halley.Types y Halley.Validation compilan con cabal build.
+- Un rango de bytes válido devuelve Right.
+- Un rango invertido devuelve Left.
+- Una presencia de dos personas devuelve Right.
+- Una presencia negativa devuelve Left.
+
+### Pendientes
+
+- Comprobar la validación de intervalos temporales.
+- Implementar lectores de archivos.
+- Los constructores son públicos; las validaciones todavía
+  deben aplicarse explícitamente al construir los valores.
