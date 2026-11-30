@@ -45,3 +45,5 @@ node_modules/
 /elm/public/elm.js
 
 /elm/public/report.js
+
+/elm/public/investigation.js

@@ -445,7 +445,9 @@ view model =
 
             Nothing ->
                 text ""
-        , queryView model
+        , Html.a
+            [ Html.Attributes.href "/investigation.html" ]
+            [ text "Abrir consultas y alertas de investigador" ]
         , h2 [] [ text "Cronología" ]
         , input
             [ placeholder "Filtrar por tipo o contenido"

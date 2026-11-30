@@ -30,8 +30,13 @@ public final class QueryService {
             long integrationId,
             String from,
             String to,
-            int seconds
+            int seconds,
+            UUID investigatorId
     ) throws IOException, SQLException {
+
+        if (investigatorId == null) {
+            throw new IllegalArgumentException("Falta el investigador.");
+        }
 
         if (integrationId <= 0 || seconds < 0 || seconds > 86400
                 || from == null || to == null
@@ -89,6 +94,23 @@ public final class QueryService {
                         connection, integrationId, referenceVersion,
                         request, requestText, responseText
                 );
+
+                try (PreparedStatement ownerStatement =
+                             connection.prepareStatement("""
+                             INSERT INTO halley.consulta_investigador
+                                 (consulta_id, investigador_id)
+                             VALUES (?, ?)
+                             """)) {
+                    ownerStatement.setObject(
+                            1,
+                            UUID.fromString(
+                                    request.path("payload")
+                                            .path("query_id").asText()
+                            )
+                    );
+                    ownerStatement.setObject(2, investigatorId);
+                    ownerStatement.executeUpdate();
+                }
 
                 connection.commit();
 
