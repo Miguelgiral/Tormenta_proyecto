@@ -58,7 +58,10 @@ public final class NormalizedRepository {
         for (JsonNode source : integration.path("sources")) {
             String logicalSource =
                     ReferenceRepository.text(source, "source_id");
-            Long sourceId = sources.get(filename(logicalSource));
+            Long sourceId = sources.get(logicalSource);
+            if (sourceId == null) {
+                sourceId = sources.get(filename(logicalSource));
+            }
 
             if (sourceId == null) {
                 throw new SQLException("Fuente desconocida: " + logicalSource);

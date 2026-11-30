@@ -883,3 +883,42 @@ no destrucción del disco ni pérdida de energía.
 
 Las lecturas recibidas aún están pendientes de normalización
 e incorporación a la cronología.
+
+## HAL-025 — Procesamiento y publicación de lecturas en vivo
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-025-procesamiento-vivo
+Estado: procesamiento acumulado comprobado
+
+### Decisiones
+
+Normalizar las lecturas JSON mediante Haskell.
+Reservar trabajos con un token y vencimiento.
+Publicar cada resultado en una transacción, conservando
+la cronología anterior y sus vínculos de evidencia.
+
+Mantener un punto de publicación compartido.
+El informe incluye consultas de las integraciones antecesoras,
+conservando su contexto original.
+
+### Comprobaciones
+
+- Normalización de temperatura, presencia y tarjetas.
+- Procesamiento de cuatro lecturas pendientes.
+- Crecimiento acumulado de 56 a 60 eventos.
+- Cuatro trabajos completados.
+- Integración histórica conservada con 56 eventos.
+- Cero eventos publicados sin registros de origen.
+- Interfaz e informe actualizados a la publicación activa.
+- Consultas históricas conservadas en el informe.
+
+### Límites y pendientes
+
+La copia de instantáneas está diseñada para el volumen
+pequeño de esta demostración.
+
+Faltan pruebas de caída del trabajador, recuperación de reservas
+vencidas y múltiples trabajadores concurrentes.
+
+La interfaz todavía requiere actualización manual.
+Faltan suscripciones, alertas y correcciones versionadas.
