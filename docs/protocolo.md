@@ -314,3 +314,37 @@ del motor debe producir el mismo resultado forense.
 
 Las listas de candidatos y evidencias utilizan un orden estable.
 Los identificadores de solicitud no forman parte de la conclusión.
+
+## Contrato implementado del servidor Prolog — versión 0.2.0
+
+El servidor recibe y responde un JSON por línea.
+
+Operaciones implementadas:
+- ping.
+- evaluate_query con question.type igual a route_possible.
+
+Para evaluar recorridos, payload.snapshot incluye:
+
+- topology_complete: booleano que declara si el mapa está completo.
+- doors: lista de puertas con code, from, to, reader y evidence_id.
+
+Cada ruta devuelta incluye sus puertas y referencias de evidencia.
+
+Una ruta encontrada produce supported.
+Sin ruta y con mapa completo, produce contradicted.
+Sin ruta y con mapa incompleto, produce undetermined.
+Un módulo no representado produce undetermined.
+
+Las conclusiones se refieren a posibilidad física.
+No incluyen permisos, energía ni identidad del portador.
+
+El servidor conserva request_id en los errores cuando puede recuperarlo.
+Una entrada JSON inválida no detiene las solicitudes siguientes.
+El cálculo de recorridos tiene un límite de dos segundos.
+
+Los campos revision_id y view identifican la instantánea recibida.
+Prolog no verifica su existencia en PostgreSQL ni aplica correcciones:
+esa responsabilidad corresponde al proveedor de la instantánea.
+
+Este contrato concreta la operación de recorridos.
+Las demás preguntas aún no están disponibles mediante JSON.

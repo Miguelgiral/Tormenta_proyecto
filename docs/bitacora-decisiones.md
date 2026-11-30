@@ -502,3 +502,65 @@ Un módulo desconocido produce un resultado indeterminado.
 La posibilidad física no demuestra acceso autorizado ni presencia.
 Faltan permisos, condiciones de energía, palanca exterior,
 referencias de evidencia versionadas y protocolo automático.
+
+## HAL-013 — Consultas iniciales sobre tarjetas y ubicación
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-013-consultas-personas
+Estado: consultas conservadoras iniciales implementadas
+
+### Decisión
+
+Separar titularidad de tarjeta, posible portador y ubicación personal.
+
+Las observaciones de acceso conservan su identificador de evidencia.
+No se atribuyen automaticamente al titular ni se extrapolan
+como ubicacion posterior.
+
+### Comprobaciones
+
+- LP-04 identifica a Lucas Petrov como titular nominal.
+- Sin evidencia adicional, se conservan los seis integrantes
+  como candidatos dentro del personal conocido.
+- Una consulta temporal con datos sinteticos incluye el acceso
+  anterior y excluye el posterior al instante consultado.
+
+### Pendientes
+
+- Incorporar evidencia real mediante el protocolo.
+- Incorporar el reporte de tarjeta perdida.
+- Calcular ubicaciones y ocupantes posibles mediante restricciones.
+- Evaluar testimonios, presencia, permisos y condiciones de energia.
+- Vincular las referencias de personal a evidencia versionada.
+
+Estas consultas iniciales no completan C2.
+
+## HAL-014 — Protocolo JSON y respuestas de recorridos
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-014-respuestas-justificadas
+Estado: servidor JSON de recorridos implementado
+
+### Decisión
+
+Usar mensajes JSON delimitados por líneas para conectar Prolog
+con el futuro coordinador Java.
+
+Exigir referencias de evidencia por puerta y una declaración
+explícita de integridad del mapa.
+
+No afirmar imposibilidad cuando el mapa está incompleto.
+
+### Comprobaciones
+
+- Ping satisfactorio.
+- Consulta de recorrido con ruta, duración y evidencias.
+- JSON inválido seguido de ping satisfactorio.
+- Mapa incompleto sin ruta: resultado indeterminado.
+- Solicitud incompleta: INVALID_REQUEST con request_id conservado.
+
+### Pendientes
+
+Conectar Java y referencias reales de PostgreSQL.
+Exponer las otras consultas y completar el razonamiento forense.
+Las pruebas de recorridos JSON utilizaron datos sintéticos.
