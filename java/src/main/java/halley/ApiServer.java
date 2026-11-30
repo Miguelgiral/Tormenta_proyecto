@@ -90,6 +90,10 @@ public final class ApiServer {
         try {
             String path = exchange.getRequestURI().getPath();
 
+            if (InvestigationEndpoints.handle(exchange, password)) {
+                return;
+            }
+
             if ("/api/readings".equals(path)) {
                 if (!"POST".equals(exchange.getRequestMethod())) {
                     methodNotAllowed(exchange, "POST");
@@ -166,6 +170,10 @@ public final class ApiServer {
                     sendError(exchange, 404, "Ruta inexistente.");
             }
 
+        } catch (InvestigatorService.Unauthorized exception) {
+            exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer");
+            sendError(exchange, 401, exception.getMessage());
+
         } catch (JsonProcessingException exception) {
             sendError(exchange, 400, "El JSON recibido no es válido.");
 
@@ -200,6 +208,11 @@ public final class ApiServer {
 
     private void query(HttpExchange exchange)
             throws IOException, SQLException {
+
+        InvestigatorService.Investigator investigator =
+                new InvestigatorService(password).authenticate(
+                        exchange.getRequestHeaders().getFirst("Authorization")
+                );
 
         String contentType =
                 exchange.getRequestHeaders().getFirst("Content-Type");
@@ -243,8 +256,7 @@ public final class ApiServer {
                 integration.longValue(),
                 request.path("from").asText(),
                 request.path("to").asText(),
-                seconds.intValue()
-        );
+                seconds.intValue(), investigator.id());
 
         send(exchange, 201, result);
     }

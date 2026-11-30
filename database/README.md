@@ -26,6 +26,8 @@ Desde la raíz del repositorio, ejecutar los archivos en este orden:
 8. 008_consultas_respuestas.sql
 9. 009_recepcion_vivo.sql
 10. 010_publicacion_vivo.sql
+11. 011_suscripciones_alertas.sql
+12. 012_sesiones_investigadores.sql
 
 La comprobación del procesamiento está en
 verificar_procesamiento_vivo.sql.

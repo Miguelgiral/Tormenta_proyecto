@@ -6,6 +6,7 @@
 :- use_module(library(time)).
 :- use_module(library(lists)).
 :- use_module(recorridos).
+:- use_module(protocolo_temperaturas).
 
 :- initialization(main, main).
 
@@ -73,6 +74,15 @@ atender(Solicitud, Respuesta) :-
 
 ejecutar(ping, _, _{component:prolog, inference_version:'0.2.0'}) :-
     !.
+
+ejecutar(evaluate_query, Solicitud, Payload) :-
+    get_dict(payload, Solicitud, Datos),
+    is_dict(Datos),
+    get_dict(question, Datos, Pregunta),
+    is_dict(Pregunta),
+    get_dict(type, Pregunta, temperature_below),
+    !,
+    evaluar_temperatura(Datos, Payload).
 
 ejecutar(evaluate_query, Solicitud, Payload) :-
     !,

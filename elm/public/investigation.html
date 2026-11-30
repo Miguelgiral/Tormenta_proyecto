@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halley-7 · Investigadores</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #101827;
+      color: #e5edf7;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    .page, nav { max-width: 1200px; margin: auto; padding: 24px; }
+    nav { padding-bottom: 0; }
+    a { color: #81d4fa; }
+    h1, h2, h3 { color: #81d4fa; }
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0; }
+    input, select, button {
+      padding: 10px 12px;
+      border: 1px solid #45556d;
+      border-radius: 6px;
+      background: #1c2a40;
+      color: #e5edf7;
+      font: inherit;
+      max-width: 100%;
+    }
+    button { cursor: pointer; margin: 8px 0; }
+    button:disabled { opacity: .5; cursor: default; }
+    label { display: block; }
+    pre {
+      background: #1c2a40;
+      padding: 16px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    li, p { overflow-wrap: anywhere; }
+    .error { background: #612b36; padding: 12px; }
+    .entry { border-top: 1px solid #45556d; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <nav><a href="/">Volver a la cronología</a></nav>
+  <div id="app"></div>
+  <script src="/investigation.js"></script>
+  <script>
+    const storageKey = "halley-investigator-session";
+    let session = null;
+
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey));
+
+      if (saved
+          && typeof saved.id === "string"
+          && typeof saved.name === "string"
+          && typeof saved.token === "string"
+          && /^[0-9a-f]{64}$/.test(saved.token)) {
+        session = saved;
+      }
+    } catch {
+      session = null;
+    }
+
+    const app = Elm.Investigation.init({
+      node: document.getElementById("app"),
+      flags: session
+    });
+
+    app.ports.storeSession.subscribe((value) => {
+      try {
+        if (value === null) {
+          sessionStorage.removeItem(storageKey);
+        } else {
+          sessionStorage.setItem(storageKey, JSON.stringify(value));
+        }
+      } catch {
+        // La sesión continúa en memoria si el navegador bloquea el almacenamiento.
+      }
+    });
+  </script>
+</body>
+</html>

@@ -922,3 +922,40 @@ vencidas y múltiples trabajadores concurrentes.
 
 La interfaz todavía requiere actualización manual.
 Faltan suscripciones, alertas y correcciones versionadas.
+
+## HAL-026 — Investigadores, suscripciones y alertas
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-026-suscripciones-alertas
+Estado: flujo de suscripción y alerta comprobado desde Elm
+
+### Decisiones
+
+Separar investigadores mediante sesiones con tokens.
+Guardar la propiedad de cada consulta en su transacción.
+
+Reevaluar suscripciones ante publicaciones posteriores.
+Comparar resultado, evidencias, supuestos y límites,
+sin considerar identificadores nuevos de solicitud.
+
+Añadir consultas de última temperatura bajo un umbral.
+Elm consulta las alertas periódicamente y permite marcarlas leídas.
+
+### Comprobaciones
+
+- Suscripción propia aceptada y ajena rechazada con HTTP 403.
+- Alertas aisladas por investigador.
+- Repetir el evaluador sin publicaciones nuevas no duplica alertas.
+- Una temperatura nueva no cambia la consulta de recorridos.
+- Lecturas sintéticas más frías generan alertas térmicas.
+- Alerta recibida y marcada como leída desde Elm.
+- Publicación acumulada de 63 eventos.
+
+### Límites y pendientes
+
+Las sesiones locales no verifican la identidad real.
+La consulta térmica describe la última lectura disponible.
+Faltan pruebas de consultas simultáneas y fallas de trabajadores.
+
+Siguen pendientes correcciones versionadas, razonamiento
+forense completo y arranque unificado.
