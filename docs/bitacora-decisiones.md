@@ -959,3 +959,76 @@ Faltan pruebas de consultas simultáneas y fallas de trabajadores.
 
 Siguen pendientes correcciones versionadas, razonamiento
 forense completo y arranque unificado.
+
+
+## HAL-027 — Consultas forenses completas en Prolog
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-027-consultas-forenses-completas
+Estado: reglas y protocolo comprobados con pruebas plunit
+
+### Decisiones
+
+Responder cinco preguntas nuevas desde Prolog: ocupantes de un módulo,
+ubicación de una persona, usuarios de una tarjeta, apertura de puertas
+y contraste de testimonios.
+
+Separar tres niveles de conclusión: evidencia dura, hipótesis H
+(cada tarjeta no reportada perdida la porta su titular) y testimonios.
+Un uso de tarjeta nunca se presenta como presencia demostrada.
+
+Modelar la movilidad dependiente del tiempo con una búsqueda de llegada
+más temprana. Cada módulo se cierra una vez, por lo que la búsqueda
+termina aunque el anillo tenga ciclos. Sin energía las puertas internas
+con lector se desbloquean; P8 siempre admite la palanca sin registro.
+
+Usar los conteos de presencia como restricciones resueltas por
+backtracking: en cada instante con lecturas completas se buscan las
+asignaciones persona → módulo compatibles con los conteos exactos.
+
+Interpretar testimonios con reglas DCG pequeñas y documentadas
+(autoubicación, ubicación de terceros, clítico con antecedente,
+energía, puerta exterior y tarjeta perdida). Los alias Luka, doc y
+doctora se resuelven con grado posible.
+
+### Alternativas descartadas
+
+- Ampliar consultas_personas.pl y ubicaciones.pl: solo usaban la
+  titularidad de la tarjeta y no podían combinar energía ni conteos.
+  Se conservan como antecedente; el servidor no los carga.
+- Guardar el estado de cada persona con assert/retract: impedía
+  responder dos preguntas sobre instantáneas distintas sin
+  contaminarse. El caso viaja como argumento.
+- Comprender el texto libre de radio con heurísticas amplias: se
+  prefirió un léxico explícito; lo no reconocido no genera afirmaciones.
+
+### Comprobaciones
+
+- swipl -g run_tests -t halt prolog/pruebas/pruebas_forense.pl:
+  21 pruebas superadas sobre una instantánea con los datos del anexo.
+- Tarjeta perdida: LP-04 (P7, 01:39:47) solo pudo usarla IV-07 bajo H;
+  Petrov queda excluido de GEN en ese instante.
+- Acceso denegado sin cruce: a las 02:40:30 Vidal solo pudo estar en LAB-B.
+- Apagón: Kimura pudo estar en los ocho módulos a las 02:00; P4 queda
+  desbloqueada durante el corte y bloqueada con energía.
+- Salida sin tarjeta: P8 sostenida por la caída térmica del almacén
+  entre 01:50 y 02:00, sin registro de tarjeta y con modo palanca.
+- Testimonios: el anuncio de corte de las 01:47 queda como discrepancia
+  temporal frente al corte de las 01:40; testimonios sintéticos
+  contradichos por el sensor y por la hipótesis H.
+- Terminación: búsqueda sobre el anillo con límite de tiempo, módulos
+  inválidos, intervalos invertidos o excesivos y tipos desconocidos.
+- Servidor por líneas: ping, who_used_card, módulo inválido,
+  JSON inválido y route_possible responden sin detener el proceso.
+- estacion.pl declara codificación UTF-8: SWI-Prolog advertía
+  "Illegal multibyte Sequence" al cargarlo.
+- where_person cita los registros cercanos de la tarjeta; un DENEGADO
+  aparece como intento sin cruce y se incluye en evidence_ids.
+
+### Límites y pendientes
+
+La hipótesis H se declara en cada respuesta; sin ella casi ninguna
+ubicación queda determinada. Los conteos se aplican solo en instantes
+con lecturas de todos los módulos con sensor.
+El léxico de testimonios cubre las frases del anexo y variantes simples.
+Falta conectar estas preguntas a Java, a la interfaz y a las alertas.

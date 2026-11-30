@@ -349,6 +349,64 @@ esa responsabilidad corresponde al proveedor de la instantánea.
 Este contrato concreta la operación de recorridos.
 Las demás preguntas aún no están disponibles mediante JSON.
 
+## Preguntas forenses del servidor Prolog — versión 0.4.0 (HAL-027)
+
+Además de route_possible y temperature_below, evaluate_query admite:
+
+| type | Pregunta | parameters |
+|---|---|---|
+| who_in_module | ¿Quién pudo estar en un módulo durante un intervalo? | module, from_epoch, to_epoch |
+| where_person | ¿Dónde pudo estar una persona en un instante? | card, at_epoch |
+| who_used_card | ¿Quién pudo usar una tarjeta en un intervalo? | card, from_epoch, to_epoch |
+| door_opened | ¿Se abrió una puerta en un intervalo? | door, from_epoch, to_epoch |
+| testimony_check | ¿Concuerdan los testimonios con los instrumentos? | from_epoch, to_epoch |
+
+Los instantes son segundos POSIX en UTC. Un intervalo debe cumplir
+from_epoch <= to_epoch y durar como máximo tres días.
+Un módulo inexistente, un intervalo inválido o un tipo desconocido
+producen INVALID_REQUEST. Cada evaluación tiene un límite de 4 segundos.
+
+### Instantánea
+
+payload.snapshot contiene:
+
+- doors: code, from, to, reader, evidence_id.
+- personnel: card, name, role, accesses (lista de puertas), evidence_id.
+- events: un objeto por evento normalizado con evidence_id, type,
+  start, end (segundos o null), precision y los campos de su tipo:
+  - card_access: card, door, from, to, result (OK o DENEGADO).
+  - power_cut: affected. power_restored: sin campos.
+  - presence_reading: module, people. presence_unavailable.
+  - temperature_reading: sensor, celsius.
+  - radio_message: speaker, message.
+  - logbook_entry: message; si la hora es desconocida, original_time
+    y context_year.
+
+Un tipo de evento no reconocido se ignora y no se cita como evidencia.
+
+### Respuesta
+
+Además de los campos comunes, la respuesta incluye warnings: avisos
+del razonamiento (por ejemplo, conteos de presencia incompatibles
+con la hipótesis H). Todas las evidence_ids citadas pertenecen a la
+instantánea recibida.
+
+Significado de outcome por tipo:
+
+| type | supported | contradicted | undetermined |
+|---|---|---|---|
+| who_in_module | Hubo alguien: conteo > 0 o cruce registrado | Nadie pudo estar | No se puede decidir |
+| where_person | Un único módulo posible | Ningún módulo posible | Varios módulos posibles |
+| who_used_card | Cada uso tiene un único candidato | Algún uso sin candidatos | Varios candidatos o sin usos |
+| door_opened | Registro de tarjeta o caída térmica | Puerta bloqueada y sin registro | Sin evidencia suficiente |
+| testimony_check | Testimonios compatibles | Alguno contradicho o desfasado | Sin testimonios contrastables |
+
+Cada conclusión distingue tres niveles: evidencia dura (sensores,
+energía, registros), hipótesis H (cada tarjeta no reportada perdida la
+porta su titular) y testimonios (indicios). Los estados por persona o
+módulo son possible o excluded; un excluded indica si se debe a
+hard_evidence o a under_hypothesis.
+
 ## Ejecutable Haskell
 
 Uso:
