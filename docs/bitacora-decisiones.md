@@ -667,3 +667,35 @@ de respuestas y pruebas de rollback ante fallas provocadas.
 
 La versión de integración no sustituye todavía una revisión
 publicada e inmutable de investigación.
+
+## HAL-018 — Consulta integrada y respuesta histórica
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-018-consulta-integrada
+Estado: consulta integrada y recuperación exacta comprobadas
+
+### Decisiones
+
+Leer referencias desde PostgreSQL mediante una transacción
+REPEATABLE READ y enviar la instantánea a Prolog desde Java.
+
+Guardar la solicitud completa y la respuesta en una transacción.
+Conservar JSONB para consultas estructuradas y texto para
+recuperar exactamente el mensaje recibido.
+
+### Comprobaciones
+
+- Lectura de ocho puertas de la integración completada.
+- Consulta automática COM a GEN en 240 segundos.
+- Respuesta con referencias a las puertas guardadas.
+- Persistencia de solicitud, instantánea y respuesta.
+- Igualdad exacta entre respuesta recibida y texto recuperado.
+
+### Límites y pendientes
+
+La demostración utiliza una pregunta fija y vista original.
+La etiqueta integration no constituye una revisión publicada inmutable.
+
+La recuperación del texto no equivale a reproducir el cálculo.
+Faltan pruebas de protección de las nuevas tablas, concurrencia,
+otras consultas y acceso desde la interfaz.

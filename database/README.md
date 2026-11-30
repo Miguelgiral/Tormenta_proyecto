@@ -23,6 +23,7 @@ Desde la raíz del repositorio, ejecutar los archivos en este orden:
 5. 005_permisos.sql
 6. 006_usuario_java.sql
 7. 007_referencias_integracion.sql
+8. 008_consultas_respuestas.sql
 
 Después de crear halley_java, configurar su contraseña con
 \password halley_java desde una sesión administrativa de psql.
