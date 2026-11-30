@@ -322,3 +322,38 @@ interpretarlos incorrectamente.
 
 Vincular los diagnósticos de permisos con los registros originales
 e incorporar estas referencias al flujo de integración.
+
+## HAL-008 — Lectores iniciales de evidencia
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-008-lectura-fuentes
+Estado: lectores iniciales implementados y comprobados
+
+### Decisión
+
+Implementar lectores puros para las seis fuentes.
+Conservar los bytes originales mediante referencias a sus rangos
+y registrar problemas sin modificar los archivos.
+
+Las líneas unidas no se reconstruyen silenciosamente.
+Su recuperación trazable se implementará en HAL-009.
+
+### Comprobaciones
+
+- Los diez módulos compilan con Cabal.
+- Tarjetas: 12 registros físicos, 8 eventos y 4 anomalías.
+- Presencia: 14 registros físicos, 11 eventos y 3 anomalías.
+- Temperatura: 8 registros físicos, 1 evento y 7 anomalías.
+- Energía: 4 eventos sin anomalías en el archivo proporcionado.
+- Radio: 9 registros físicos y 8 eventos.
+- Bitácora: 6 registros físicos y 4 eventos.
+- Energía procesa un elemento válido aunque otro sea inválido.
+
+### Pendientes
+
+- Recuperar lecturas de las líneas unidas con trazabilidad.
+- Normalizar identidades y comprobar referencias.
+- Comparar fuentes y construir la cronología conjunta.
+- Incorporar precisión diaria al esquema de persistencia.
+- Representar mejor la incertidumbre de horas aproximadas.
+- Conectar los lectores con el protocolo y PostgreSQL.

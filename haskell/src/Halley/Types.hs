@@ -3,7 +3,6 @@ module Halley.Types where
 import Data.Text (Text)
 import Data.Time (UTCTime)
 
--- Identificadores separados para evitar confundir entidades.
 newtype SourceId = SourceId Text
     deriving (Eq, Ord, Show)
 
@@ -44,8 +43,7 @@ data SourceKind
     | StationReference
     deriving (Eq, Ord, Show)
 
--- Fin exclusivo: incluye start y excluye end.
--- Su validez se comprobará al construir registros.
+-- Fin exclusivo: incluye byteStart y excluye byteEnd.
 data ByteRange = ByteRange
     { byteStart :: Integer
     , byteEnd :: Integer
@@ -61,12 +59,12 @@ data OriginalRecord = OriginalRecord
     deriving (Eq, Show)
 
 data TimePrecision
-    = MinutePrecision
+    = DayPrecision
+    | MinutePrecision
     | ApproximatePrecision
     deriving (Eq, Show)
 
--- Las fechas exactas y los intervalos son casos distintos.
--- Una hora desconocida no se sustituye por una fecha inventada.
+-- Los intervalos representan [inicio, fin).
 data EventTime
     = ExactTime UTCTime
     | TimeInterval TimePrecision UTCTime UTCTime
@@ -85,7 +83,6 @@ data AccessResult
     | AccessDenied
     deriving (Eq, Show)
 
--- Cada tipo conserva los datos relevantes de su fuente.
 data EventData
     = CardAccess CardId DoorId ModuleCode ModuleCode AccessResult
     | RadioMessage Text Text
@@ -98,7 +95,7 @@ data EventData
     | LogbookEntry Text
     deriving (Eq, Show)
 
--- El origen siempre contiene al menos un registro.
+-- El origen contiene al menos un registro.
 data EvidenceOrigin = EvidenceOrigin RecordId [RecordId]
     deriving (Eq, Show)
 
@@ -142,7 +139,7 @@ data IntegrationResult = IntegrationResult
     , resultIssues :: [IntegrationIssue]
     }
     deriving (Eq, Show)
--- Referencias interpretadas desde personal.csv y estacion.csv.
+
 data PersonnelEntry = PersonnelEntry
     { personnelCard :: CardId
     , personnelName :: Text
@@ -159,7 +156,6 @@ data StationDoor = StationDoor
     }
     deriving (Eq, Show)
 
--- Conserva la línea de origen y el motivo de cada rechazo.
 data ReferenceProblem = ReferenceProblem
     { referenceLineNumber :: Int
     , referenceOriginalLine :: Text
