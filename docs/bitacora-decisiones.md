@@ -293,3 +293,32 @@ porque dificultaría distinguir sus datos y detectar errores.
 - Implementar lectores de archivos.
 - Los constructores son públicos; las validaciones todavía
   deben aplicarse explícitamente al construir los valores.
+## HAL-007 — Lectura de referencias en Haskell
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-007-lectura-referencias
+Estado: implementado y comprobado
+
+### Decisión
+
+Implementar lectores puros para personal.csv y estacion.csv.
+Devolver entradas válidas y problemas con número de línea,
+contenido original y motivo.
+
+El lector admite el formato sin comillas del anexo.
+Rechaza explícitamente campos con comillas para evitar
+interpretarlos incorrectamente.
+
+### Comprobaciones
+
+- Compilación satisfactoria con Cabal.
+- Lectura de seis personas y ocho puertas sin filas rechazadas.
+- Rechazo de una puerta conectada al mismo módulo.
+- Rechazo de un módulo desconocido.
+- Conservación de los números de línea de las filas rechazadas.
+- Detección de un permiso para una puerta inexistente.
+
+### Pendientes
+
+Vincular los diagnósticos de permisos con los registros originales
+e incorporar estas referencias al flujo de integración.

@@ -142,3 +142,33 @@ data IntegrationResult = IntegrationResult
     , resultIssues :: [IntegrationIssue]
     }
     deriving (Eq, Show)
+-- Referencias interpretadas desde personal.csv y estacion.csv.
+data PersonnelEntry = PersonnelEntry
+    { personnelCard :: CardId
+    , personnelName :: Text
+    , personnelRole :: Text
+    , personnelAccess :: [DoorId]
+    }
+    deriving (Eq, Show)
+
+data StationDoor = StationDoor
+    { stationDoorId :: DoorId
+    , stationModule1 :: ModuleCode
+    , stationModule2 :: ModuleCode
+    , stationHasReader :: Bool
+    }
+    deriving (Eq, Show)
+
+-- Conserva la línea de origen y el motivo de cada rechazo.
+data ReferenceProblem = ReferenceProblem
+    { referenceLineNumber :: Int
+    , referenceOriginalLine :: Text
+    , referenceProblemReason :: Text
+    }
+    deriving (Eq, Show)
+
+data ReferenceResult a = ReferenceResult
+    { referenceEntries :: [a]
+    , referenceProblems :: [ReferenceProblem]
+    }
+    deriving (Eq, Show)
