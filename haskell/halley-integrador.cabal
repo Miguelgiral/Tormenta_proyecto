@@ -19,6 +19,8 @@ library
         Halley.Energy
         Halley.Radio
         Halley.Logbook
+        Halley.Timeline
+        Halley.CrossChecks
     build-depends:
         base >= 4.18 && < 5,
         text >= 2.0 && < 3,
