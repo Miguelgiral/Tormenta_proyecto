@@ -469,3 +469,36 @@ No evalúa apagones, palanca de emergencia ni recorridos.
 
 La carga directa desde CSV es provisional:
 la comunicación automática recibirá referencias versionadas desde Java.
+
+## HAL-012 — Recorridos físicos con búsqueda finita
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-012-consultas-recorridos
+Estado: consultas de posibilidad física implementadas
+
+### Decisión
+
+Buscar rutas sin repetir módulos, con un coste de 120 segundos
+por conexión, según el enunciado.
+
+Para decidir existencia dentro de un tiempo máximo, se descarta
+enumerar recorridos con ciclos innecesarios.
+
+Las respuestas incluyen módulos, puertas y duración.
+Un módulo desconocido produce un resultado indeterminado.
+
+### Comprobaciones
+
+- COM a GEN en 240 segundos: posible por RAD.
+- COM a GEN en 120 segundos: imposible físicamente.
+- Destino desconocido: indeterminado.
+- COM a COM en cero segundos: posible sin desplazamiento.
+- Con un millón de segundos disponibles, la búsqueda termina
+  dentro del límite de prueba y devuelve dos rutas simples:
+  una de 240 segundos y otra de 480.
+
+### Límites y pendientes
+
+La posibilidad física no demuestra acceso autorizado ni presencia.
+Faltan permisos, condiciones de energía, palanca exterior,
+referencias de evidencia versionadas y protocolo automático.
