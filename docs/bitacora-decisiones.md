@@ -630,3 +630,40 @@ Integración con Java y persistencia en PostgreSQL.
 Incorporar las resoluciones de identidad a la salida.
 Completar el tratamiento de referencias inválidas:
 actualmente detienen la ejecución con un error explícito.
+
+## HAL-017 — Integración Haskell, Java y PostgreSQL
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-017-integracion-postgresql
+Estado: importación transaccional comprobada
+
+### Decisiones
+
+Java ejecuta Haskell sobre una copia temporal de los mismos bytes
+que almacena como originales.
+
+Usar Jackson para interpretar JSON y JDBC para PostgreSQL.
+La cuenta halley_java hereda los permisos limitados de halley_app.
+
+Guardar originales, referencias versionadas, registros, eventos
+y anomalías mediante una transacción.
+
+### Comprobaciones
+
+- Java ejecuta Haskell e interpreta su salida.
+- Importación confirmada mediante COMMIT.
+- PostgreSQL confirma ocho fuentes, seis personas, ocho puertas,
+  cincuenta y seis eventos y nueve anomalías.
+- Cero eventos sin registros de origen.
+- Cero fuentes con hash incorrecto.
+
+### Límites y pendientes
+
+Cada ejecución crea una nueva integración y versión de referencias.
+La deduplicación no está garantizada ante importaciones simultáneas.
+
+Faltan consultas desde PostgreSQL hacia Prolog, persistencia
+de respuestas y pruebas de rollback ante fallas provocadas.
+
+La versión de integración no sustituye todavía una revisión
+publicada e inmutable de investigación.

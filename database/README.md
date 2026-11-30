@@ -21,6 +21,13 @@ Desde la raíz del repositorio, ejecutar los archivos en este orden:
 3. 003_eventos_anomalias.sql
 4. 004_custodia.sql
 5. 005_permisos.sql
+6. 006_usuario_java.sql
+7. 007_referencias_integracion.sql
+
+Después de crear halley_java, configurar su contraseña con
+\password halley_java desde una sesión administrativa de psql.
+
+La comprobación de la importación está en verificar_importacion.sql.
 
 Ejemplo en PowerShell con PostgreSQL instalado en Windows:
 
