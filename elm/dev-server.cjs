@@ -25,7 +25,6 @@ const server = http.createServer((request, response) => {
       (upstream) => {
         response.writeHead(upstream.statusCode, upstream.headers);
         upstream.pipe(response);
-
         upstream.on("error", () => response.destroy());
       }
     );
@@ -54,7 +53,9 @@ const server = http.createServer((request, response) => {
   const files = {
     "/": ["index.html", "text/html; charset=utf-8"],
     "/index.html": ["index.html", "text/html; charset=utf-8"],
-    "/elm.js": ["elm.js", "application/javascript; charset=utf-8"]
+    "/elm.js": ["elm.js", "application/javascript; charset=utf-8"],
+    "/report.html": ["report.html", "text/html; charset=utf-8"],
+    "/report.js": ["report.js", "application/javascript; charset=utf-8"]
   };
 
   const file = Object.hasOwn(files, pathname) ? files[pathname] : null;
@@ -76,7 +77,9 @@ const server = http.createServer((request, response) => {
       response.writeHead(500, {
         "Content-Type": "text/plain; charset=utf-8"
       });
-      response.end("No se encontró la interfaz. Ejecuta npm.cmd run build.");
+      response.end(
+        "No se encontró la interfaz. Ejecuta npm.cmd run build."
+      );
       return;
     }
 

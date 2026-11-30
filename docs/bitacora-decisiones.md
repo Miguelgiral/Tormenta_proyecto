@@ -788,3 +788,34 @@ Descarta respuestas que ya no corresponden al contexto de pantalla.
 Otras preguntas forenses, validación de topología completa,
 permisos y energía, investigadores, alertas e informe.
 No se ha comprobado todavía concurrencia ni recuperación ante fallas.
+
+## HAL-022 — Informe del caso compuesto en Elm
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-022-informe-caso
+Estado: primera versión funcional
+
+### Decisiones
+
+Java entrega los datos del informe mediante una transacción
+REPEATABLE READ.
+
+Elm interpreta esos datos y compone las secciones:
+alcance, fuentes, cronología, anomalías, consultas y límites.
+
+La página permite imprimir o guardar mediante el navegador.
+El enlace conserva la integración seleccionada.
+
+### Comprobaciones
+
+- Compilación Java y de los módulos Main y Report de Elm.
+- API del informe: ocho fuentes, 56 eventos y nueve anomalías.
+- Inclusión de consultas y respuestas almacenadas.
+- Carga del informe desde la interfaz.
+- Revisión visual inicial de la vista previa de impresión.
+
+### Pendientes
+
+Verificar un PDF exportado y su paginación.
+Mejorar la presentación de datos técnicos.
+Incorporar nuevas capacidades y vistas corregidas cuando existan.

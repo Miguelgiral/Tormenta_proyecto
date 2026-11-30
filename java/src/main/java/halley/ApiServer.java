@@ -116,6 +116,14 @@ public final class ApiServer {
                 case "/api/integrations" -> integrations(exchange);
                 case "/api/timeline" -> timeline(exchange);
 
+                case "/api/report" -> {
+                    long integrationId = readIntegrationId(exchange);
+                    try (Connection connection = connect()) {
+                        send(exchange, 200,
+                                CaseReportData.load(connection, integrationId));
+                    }
+                }
+
                 default ->
                     sendError(exchange, 404, "Ruta inexistente.");
             }

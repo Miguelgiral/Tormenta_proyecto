@@ -43,3 +43,5 @@ node_modules/
 
 # JavaScript generado por Elm
 /elm/public/elm.js
+
+/elm/public/report.js
