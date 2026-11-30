@@ -1,5 +1,7 @@
 package halley;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -23,11 +25,14 @@ import java.util.concurrent.Executors;
 public final class ApiServer {
 
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final int MAX_BODY_BYTES = 16384;
 
     private final String password;
+    private final QueryService queries;
 
     private ApiServer(String password) {
         this.password = password;
+        this.queries = new QueryService(password);
     }
 
     public static void main(String[] args) throws Exception {
@@ -53,7 +58,6 @@ public final class ApiServer {
             Arrays.fill(secret, '\0');
         }
 
-        // Comprobar conexión antes de anunciar el servidor.
         try (Connection connection = application.connect()) {
             if (!connection.isValid(5)) {
                 throw new SQLException("La conexión no es válida.");
@@ -84,13 +88,24 @@ public final class ApiServer {
 
     private void handle(HttpExchange exchange) throws IOException {
         try {
-            if (!"GET".equals(exchange.getRequestMethod())) {
-                exchange.getResponseHeaders().set("Allow", "GET");
-                sendError(exchange, 405, "Método no permitido.");
+            String path = exchange.getRequestURI().getPath();
+
+            if ("/api/queries".equals(path)) {
+                if (!"POST".equals(exchange.getRequestMethod())) {
+                    methodNotAllowed(exchange, "POST");
+                    return;
+                }
+
+                query(exchange);
                 return;
             }
 
-            switch (exchange.getRequestURI().getPath()) {
+            if (!"GET".equals(exchange.getRequestMethod())) {
+                methodNotAllowed(exchange, "GET");
+                return;
+            }
+
+            switch (path) {
                 case "/api/health" -> {
                     ObjectNode result = JSON.createObjectNode();
                     result.put("status", "ok");
@@ -98,30 +113,94 @@ public final class ApiServer {
                     send(exchange, 200, result);
                 }
 
-                case "/api/integrations" ->
-                    integrations(exchange);
-
-                case "/api/timeline" ->
-                    timeline(exchange);
+                case "/api/integrations" -> integrations(exchange);
+                case "/api/timeline" -> timeline(exchange);
 
                 default ->
                     sendError(exchange, 404, "Ruta inexistente.");
             }
 
+        } catch (JsonProcessingException exception) {
+            sendError(exchange, 400, "El JSON recibido no es válido.");
+
         } catch (IllegalArgumentException exception) {
-            sendError(exchange, 400, "integration_id debe ser un entero positivo.");
+            sendError(
+                    exchange, 400,
+                    "Parámetros inválidos: " + exception.getMessage()
+            );
 
         } catch (SQLException exception) {
             System.err.println("Error PostgreSQL: " + exception.getMessage());
-            sendError(exchange, 503, "No se pudo consultar la base de datos.");
+            sendError(exchange, 503, "No se pudo consultar o guardar en la base.");
+
+        } catch (IOException exception) {
+            System.err.println("Error de comunicación: " + exception.getMessage());
+
+            if (exchange.getResponseCode() == -1) {
+                sendError(exchange, 502, "No se pudo completar la comunicación.");
+            }
 
         } catch (Exception exception) {
             System.err.println("Error API: " + exception.getMessage());
-            sendError(exchange, 500, "No se pudo completar la operación.");
+
+            if (exchange.getResponseCode() == -1) {
+                sendError(exchange, 500, "No se pudo completar la operación.");
+            }
 
         } finally {
             exchange.close();
         }
+    }
+
+    private void query(HttpExchange exchange)
+            throws IOException, SQLException {
+
+        String contentType =
+                exchange.getRequestHeaders().getFirst("Content-Type");
+
+        if (contentType == null
+                || !contentType.split(";", 2)[0].strip()
+                        .equalsIgnoreCase("application/json")) {
+            sendError(exchange, 415, "Utiliza Content-Type: application/json.");
+            return;
+        }
+
+        byte[] body = exchange.getRequestBody()
+                .readNBytes(MAX_BODY_BYTES + 1);
+
+        if (body.length > MAX_BODY_BYTES) {
+            sendError(exchange, 413, "La solicitud supera el tamaño permitido.");
+            return;
+        }
+
+        JsonNode request = JSON.readTree(body);
+
+        if (request == null || !request.isObject()) {
+            throw new IllegalArgumentException("Se esperaba un objeto JSON.");
+        }
+
+        JsonNode integration = request.path("integration_id");
+        JsonNode seconds = request.path("available_seconds");
+
+        if (!integration.isIntegralNumber()
+                || !integration.canConvertToLong()
+                || !seconds.isIntegralNumber()
+                || !seconds.canConvertToInt()
+                || !request.path("from").isTextual()
+                || !request.path("to").isTextual()) {
+            throw new IllegalArgumentException(
+                    "Faltan integración, módulos o segundos válidos."
+            );
+        }
+
+        JsonNode result = queries.route(
+                integration.longValue(),
+                request.path("from").asText(),
+                request.path("to").asText(),
+                seconds.intValue()
+        );
+
+        send(exchange, 201, result);
     }
 
     private void integrations(HttpExchange exchange)
@@ -177,10 +256,8 @@ public final class ApiServer {
 
                 try (ResultSet result = statement.executeQuery()) {
                     if (!result.next()) {
-                        sendError(
-                                exchange, 404,
-                                "Integración completada inexistente."
-                        );
+                        sendError(exchange, 404,
+                                "Integración completada inexistente.");
                         return;
                     }
                 }
@@ -241,7 +318,7 @@ public final class ApiServer {
         String query = exchange.getRequestURI().getRawQuery();
 
         if (query == null) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Falta integration_id.");
         }
 
         String value = null;
@@ -253,7 +330,9 @@ public final class ApiServer {
                     .equals("integration_id")) {
 
                 if (value != null || parts.length != 2) {
-                    throw new IllegalArgumentException();
+                    throw new IllegalArgumentException(
+                            "integration_id repetido o sin valor."
+                    );
                 }
 
                 value = URLDecoder.decode(
@@ -263,13 +342,15 @@ public final class ApiServer {
         }
 
         if (value == null) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Falta integration_id.");
         }
 
         long id = Long.parseLong(value);
 
         if (id <= 0) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException(
+                    "integration_id debe ser positivo."
+            );
         }
 
         return id;
@@ -290,6 +371,13 @@ public final class ApiServer {
         }
     }
 
+    private static void methodNotAllowed(
+            HttpExchange exchange, String allowed
+    ) throws IOException {
+        exchange.getResponseHeaders().set("Allow", allowed);
+        sendError(exchange, 405, "Método no permitido.");
+    }
+
     private static void sendError(
             HttpExchange exchange, int status, String message
     ) throws IOException {
@@ -300,7 +388,7 @@ public final class ApiServer {
     }
 
     private static void send(
-            HttpExchange exchange, int status, ObjectNode response
+            HttpExchange exchange, int status, JsonNode response
     ) throws IOException {
         byte[] bytes = JSON.writeValueAsBytes(response);
 

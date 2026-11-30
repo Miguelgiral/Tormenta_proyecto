@@ -757,3 +757,34 @@ las solicitudes /api/ a Java.
 Consultas desde la interfaz, anomalías y evidencias detalladas.
 Composición del informe en Elm para completar C6.
 Sesiones, alertas y manejo de revisiones compartidas.
+
+## HAL-021 — Consultas desde Elm
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-021-consultas-interfaz
+Estado: consulta de recorridos conectada de extremo a extremo
+
+### Decisiones
+
+Exponer POST /api/queries y reutilizar QueryService para:
+leer referencias, consultar Prolog y guardar solicitud y respuesta.
+
+Elm permite elegir origen, destino y tiempo.
+Muestra resultado, evidencias, supuestos y límites.
+Descarta respuestas que ya no corresponden al contexto de pantalla.
+
+### Comprobaciones
+
+- Compilación Java y Elm satisfactoria.
+- Consulta HTTP COM a GEN en 240 segundos: supported.
+- Consulta desde Elm en 240 segundos: ruta por RAD y evidencias.
+- Consulta desde Elm en 120 segundos: undetermined,
+  porque el mapa se declara incompleto.
+- Las respuestas muestran el identificador de consulta guardada.
+- La cronología mantiene sus 56 eventos.
+
+### Pendientes
+
+Otras preguntas forenses, validación de topología completa,
+permisos y energía, investigadores, alertas e informe.
+No se ha comprobado todavía concurrencia ni recuperación ante fallas.
