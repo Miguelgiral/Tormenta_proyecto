@@ -33,4 +33,3 @@ makePresenceReading location count
         Left "La cantidad de personas no puede ser negativa."
     | otherwise =
         Right (PresenceReading location count)
-        

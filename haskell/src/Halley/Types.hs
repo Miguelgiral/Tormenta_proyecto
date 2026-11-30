@@ -142,4 +142,3 @@ data IntegrationResult = IntegrationResult
     , resultIssues :: [IntegrationIssue]
     }
     deriving (Eq, Show)
-    
