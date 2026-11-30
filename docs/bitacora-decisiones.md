@@ -357,3 +357,40 @@ Su recuperación trazable se implementará en HAL-009.
 - Incorporar precisión diaria al esquema de persistencia.
 - Representar mejor la incertidumbre de horas aproximadas.
 - Conectar los lectores con el protocolo y PostgreSQL.
+
+## HAL-009 — Recuperación y resolución de identidades
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-009-normalizacion
+Estado: recuperación y resolución inicial comprobadas
+
+### Decisión
+
+Recuperar registros unidos mediante sus marcas de inicio,
+conservando los rangos de bytes originales y registrando
+la reconstrucción como anomalía.
+
+Resolver etiquetas de emisores contra personal.csv,
+conservando el texto original y el motivo de la interpretación.
+
+Se descarta corregir los archivos originales.
+Luka se mantiene como posible alias de Lucas Petrov,
+sin afirmar una equivalencia confirmada.
+
+### Comprobaciones
+
+- Compilación satisfactoria de los trece módulos.
+- Tarjetas: 11 eventos y 3 anomalías.
+- Presencia: 15 eventos y 2 anomalías.
+- Temperatura: 14 eventos y 1 anomalía.
+- Rangos de registros válidos dentro de las tres fuentes.
+- Los epochs corresponden al 14 de junio de 2041.
+- Resolución de las ocho etiquetas de radio.
+- Luka produce un candidato y conserva la incertidumbre.
+
+### Pendientes
+
+- Persistir las resoluciones de identidad vinculadas a los eventos.
+- Validar tarjetas, puertas, conexiones y permisos conjuntamente.
+- Construir la cronología y detectar contradicciones entre fuentes.
+- Ampliar las pruebas de recuperación con entradas dañadas.

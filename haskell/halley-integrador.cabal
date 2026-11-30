@@ -10,6 +10,9 @@ library
         Halley.Validation
         Halley.References
         Halley.SourceLines
+        Halley.Recovery
+        Halley.RecoveredLines
+        Halley.Identity
         Halley.Cards
         Halley.Presence
         Halley.Temperature

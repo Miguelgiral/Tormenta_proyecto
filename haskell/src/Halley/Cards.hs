@@ -6,6 +6,7 @@ import qualified Data.ByteString as BS
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Time (UTCTime, defaultTimeLocale, parseTimeM)
+import Halley.RecoveredLines
 import Halley.SourceLines
 import Halley.Types
 
@@ -13,60 +14,50 @@ parseCards :: SourceId -> BS.ByteString -> IntegrationResult
 parseCards source bytes =
     IntegrationResult
         { resultSourceId = source
-        , resultNormalizerVersion = "0.1.0"
-        , resultRecords = records
+        , resultNormalizerVersion = "0.2.0"
+        , resultRecords = map original fragments
         , resultEvents = reverse events
-        , resultIssues = reverse issues
+        , resultIssues =
+            recoveryIssues CardsSource source bytes ++ reverse issues
         }
   where
-    linesFound = splitSourceLines bytes
-    records = map original linesFound
-    (_, events, issues) = foldl process ([], [], []) linesFound
+    fragments = recoveredLines CardsSource bytes
+    (_, events, issues) = foldl process ([], [], []) fragments
 
-    recordId line =
+    identifier line suffix =
         case source of
             SourceId value ->
-                RecordId (value <> ":line:" <> numberText line)
+                value <> ":" <> suffix <> ":"
+                    <> T.pack (show (byteStart (sourceLineRange line)))
 
-    eventId line =
-        case source of
-            SourceId value ->
-                EventId (value <> ":card:" <> numberText line)
-
-    numberText = T.pack . show . sourceLineNumber
+    recordId line = RecordId (identifier line "record")
 
     original line =
         OriginalRecord
             (recordId line) source (sourceLineRange line) Nothing
 
     problem category line reason =
-        IntegrationIssue
-            category
-            reason
+        IntegrationIssue category reason
             "Registro conservado; no incorporado como evento."
-            (RecordTarget (recordId line))
-            []
+            (RecordTarget (recordId line)) []
 
     process (seen, accepted, problems) line =
         case sourceLineContent line of
             Left reason ->
-                ( seen
-                , accepted
-                , problem Corruption line reason : problems
-                )
+                (seen, accepted,
+                    problem Corruption line reason : problems)
 
             Right raw
                 | sourceLineNumber line == 1
-                    && T.strip (T.dropWhile (== '\xfeff') raw) == header ->
-                        (seen, accepted, problems)
+                    && T.strip (T.dropWhile (== '\xfeff') raw)
+                        == "fecha_hora,tarjeta,puerta,desde,hacia,resultado" ->
+                            (seen, accepted, problems)
 
                 | otherwise ->
                     case parseRow raw of
                         Left reason ->
-                            ( seen
-                            , accepted
-                            , problem FormatProblem line reason : problems
-                            )
+                            (seen, accepted,
+                                problem FormatProblem line reason : problems)
 
                         Right (timestamp, payload) ->
                             case lookup (timestamp, payload) seen of
@@ -80,26 +71,17 @@ parseCards source bytes =
                                     in (seen, accepted, duplicate : problems)
 
                                 Nothing ->
-                                    let
-                                        temporal = TemporalInterpretation
-                                            { interpretedTime =
-                                                ExactTime timestamp
-                                            , originalTimeText =
-                                                Just (T.strip
-                                                    (T.takeWhile (/= ',') raw))
-                                            , temporalAssumptions =
-                                                [ "Hora interpretada en UTC segun el enunciado."
-                                                ]
-                                            }
+                                    let temporal = TemporalInterpretation
+                                            (ExactTime timestamp)
+                                            (Just (T.strip
+                                                (T.takeWhile (/= ',') raw)))
+                                            ["Hora interpretada en UTC segun el enunciado."]
 
                                         event = NormalizedEvent
-                                            { normalizedEventId = eventId line
-                                            , normalizedTime = temporal
-                                            , normalizedData = payload
-                                            , normalizedOrigin =
-                                                EvidenceOrigin
-                                                    (recordId line) []
-                                            }
+                                            (EventId (identifier line "card"))
+                                            temporal
+                                            payload
+                                            (EvidenceOrigin (recordId line) [])
                                     in
                                         ( ((timestamp, payload), recordId line)
                                             : seen
@@ -107,15 +89,12 @@ parseCards source bytes =
                                         , problems
                                         )
 
-    header = "fecha_hora,tarjeta,puerta,desde,hacia,resultado"
-
 parseRow :: Text -> Either Text (UTCTime, EventData)
 parseRow raw =
     case map T.strip (T.splitOn "," raw) of
         [timeText, card, door, fromText, toText, resultText] -> do
-            timestamp <-
-                case parseTimeM True defaultTimeLocale
-                    "%Y-%m-%dT%H:%M:%S" (T.unpack timeText) of
+            timestamp <- case parseTimeM True defaultTimeLocale
+                "%Y-%m-%dT%H:%M:%S" (T.unpack timeText) of
                     Just value -> Right value
                     Nothing -> Left "Fecha de tarjeta invalida."
 
@@ -126,24 +105,18 @@ parseRow raw =
             fromModule <- parseModule fromText
             toModule <- parseModule toText
 
-            result <-
-                case resultText of
-                    "OK" -> Right AccessGranted
-                    "DENEGADO" -> Right AccessDenied
-                    _ -> Left "Resultado de acceso desconocido."
+            result <- case resultText of
+                "OK" -> Right AccessGranted
+                "DENEGADO" -> Right AccessDenied
+                _ -> Left "Resultado de acceso desconocido."
 
             pure
-                ( timestamp
-                , CardAccess
-                    (CardId card)
-                    (DoorId door)
-                    fromModule
-                    toModule
-                    result
-                )
+                (timestamp,
+                    CardAccess (CardId card) (DoorId door)
+                        fromModule toModule result)
 
         _ ->
-            Left "Se esperaban seis campos; posible fila corrupta o unida."
+            Left "Se esperaban seis campos; registro corrupto o no interpretable."
 
 parseModule :: Text -> Either Text ModuleCode
 parseModule value =
