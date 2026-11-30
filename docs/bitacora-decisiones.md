@@ -699,3 +699,34 @@ La etiqueta integration no constituye una revisión publicada inmutable.
 La recuperación del texto no equivale a reproducir el cálculo.
 Faltan pruebas de protección de las nuevas tablas, concurrencia,
 otras consultas y acceso desde la interfaz.
+
+## HAL-019 — API inicial de investigación
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-019-api-investigacion
+Estado: API local de lectura comprobada
+
+### Decisión
+
+Usar el servidor HTTP incorporado en Java para exponer:
+- GET /api/health
+- GET /api/integrations
+- GET /api/timeline?integration_id=ID
+
+Exigir una integración explícita al consultar la cronología.
+Escuchar únicamente en 127.0.0.1.
+
+### Comprobaciones
+
+- API iniciada con la cuenta halley_java.
+- Cronología de 56 eventos, uno sin hora.
+- Falta de integration_id: HTTP 400.
+- Identificador no numérico: HTTP 400.
+- Integración inexistente: HTTP 404.
+- Ruta inexistente: HTTP 404.
+
+### Pendientes
+
+Interfaz Elm, consultas Prolog mediante HTTP, autenticación,
+sesiones, alertas y pruebas de concurrencia.
+Las integraciones todavía no son revisiones publicadas inmutables.
