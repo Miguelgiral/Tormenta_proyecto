@@ -819,3 +819,37 @@ El enlace conserva la integración seleccionada.
 Verificar un PDF exportado y su paginación.
 Mejorar la presentación de datos técnicos.
 Incorporar nuevas capacidades y vistas corregidas cuando existan.
+
+## HAL-024 — Simulador con cola durable
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-024-simulador-durable
+Estado: entrega tras caída de la API comprobada
+
+### Decisiones
+
+Ejecutar el simulador como proceso independiente.
+Guardar cada lectura en disco antes de enviarla.
+Conservar el mismo UUID y los mismos bytes en los reintentos.
+Retirar el archivo únicamente tras una confirmación válida.
+
+La cantidad y el intervalo entre generaciones son configurables.
+Los datos generados son sintéticos para demostración.
+
+### Comprobaciones
+
+- Compilación satisfactoria.
+- Generación de tres lecturas con la API detenida.
+- Conservación de las lecturas durante la interrupción.
+- Entrega automática al reiniciar la API.
+- PostgreSQL contiene una lectura de cada tipo con hash correcto.
+- La cola termina con cero archivos pendientes.
+
+### Límites y pendientes
+
+Falta probar la interrupción y reinicio del propio simulador.
+La comprobación realizada cubre caída del servicio,
+no destrucción del disco ni pérdida de energía.
+
+Las lecturas recibidas aún están pendientes de normalización
+e incorporación a la cronología.
