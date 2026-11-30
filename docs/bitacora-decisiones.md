@@ -819,3 +819,33 @@ El enlace conserva la integración seleccionada.
 Verificar un PDF exportado y su paginación.
 Mejorar la presentación de datos técnicos.
 Incorporar nuevas capacidades y vistas corregidas cuando existan.
+
+## HAL-023 — Recepción durable de lecturas
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-023-recepcion-vivo
+Estado: recepción y reconocimiento de reintentos comprobados
+
+### Decisiones
+
+Guardar el contenido original y un trabajo pendiente
+en una transacción antes de confirmar la recepción.
+
+Usar un UUID estable por lectura.
+Un reintento con los mismos bytes devuelve la recepción existente.
+El mismo UUID con contenido distinto produce HTTP 409.
+
+Separar evidencia original y estado de procesamiento.
+
+### Comprobaciones
+
+- Primera lectura: stored y duplicate igual a false.
+- Reintento idéntico: mismo source_id y duplicate igual a true.
+- Contenido distinto con el mismo UUID: HTTP 409.
+- PostgreSQL conserva una lectura pendiente con temperatura -7.2.
+
+### Pendientes
+
+Simulador con cola durable y velocidad configurable.
+Procesamiento e incorporación de lecturas a la cronología.
+Pruebas de caídas, recuperación y recepciones concurrentes.
