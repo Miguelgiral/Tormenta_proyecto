@@ -431,6 +431,20 @@ view model =
                 [ text "Actualizar integraciones" ]
             ]
         , problemView model.problem
+        , case model.selectedId of
+            Just integrationId ->
+                Html.a
+                    [ Html.Attributes.href
+                        ("/report.html?integration_id="
+                            ++ String.fromInt integrationId
+                        )
+                    , Html.Attributes.target "_blank"
+                    , Html.Attributes.rel "noopener"
+                    ]
+                    [ text "Abrir informe del caso" ]
+
+            Nothing ->
+                text ""
         , queryView model
         , h2 [] [ text "Cronología" ]
         , input
