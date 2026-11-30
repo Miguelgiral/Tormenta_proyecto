@@ -394,3 +394,44 @@ sin afirmar una equivalencia confirmada.
 - Validar tarjetas, puertas, conexiones y permisos conjuntamente.
 - Construir la cronología y detectar contradicciones entre fuentes.
 - Ampliar las pruebas de recuperación con entradas dañadas.
+
+## HAL-010 — Cronología conjunta y comparación entre fuentes
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-010-cronologia-anomalias
+Estado: cronología inicial y una comprobación entre fuentes implementadas
+
+### Decisiones
+
+Ordenar los eventos por inicio temporal e identificador.
+Separar los eventos cuyo tiempo no se puede determinar.
+
+El orden de presentación no demuestra precedencia entre
+eventos con intervalos superpuestos.
+
+Comparar anuncios reconocibles de restablecimiento por radio
+con un único restablecimiento eléctrico cercano.
+
+Conservar ambas horas y señalar una discrepancia, sin afirmar
+que una fuente es falsa ni corregir relojes automáticamente.
+
+### Comprobaciones
+
+- Compilación satisfactoria de los quince módulos.
+- Las seis fuentes producen 55 eventos fechados y uno sin hora definida.
+- La cronología inicial conserva ocho anomalías de los lectores.
+- Energía y radio producen doce eventos.
+- Se detecta una diferencia de 480 segundos entre el registro
+  eléctrico de 02:15 y el anuncio de radio de 02:23.
+- La anomalía vincula los dos eventos comparados.
+
+### Límites y pendientes
+
+La comparación reconoce expresiones explícitas de restablecimiento
+y utiliza una ventana de asociación de treinta minutos.
+
+No interpreta todas las declaraciones ni detecta todas
+las contradicciones posibles.
+
+Faltan la validación conjunta de accesos, la persistencia
+de los resultados y la comunicación automática entre componentes.
