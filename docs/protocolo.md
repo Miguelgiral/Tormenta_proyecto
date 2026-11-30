@@ -348,3 +348,25 @@ esa responsabilidad corresponde al proveedor de la instantánea.
 
 Este contrato concreta la operación de recorridos.
 Las demás preguntas aún no están disponibles mediante JSON.
+
+## Ejecutable Haskell
+
+Uso:
+halley-integrador DIRECTORIO AAAA-MM-DD
+
+Lee los ocho archivos del directorio indicado.
+La fecha proporciona contexto a las fuentes sin fecha completa.
+
+En caso satisfactorio devuelve un único documento JSON con:
+protocol_version, status, context_date, references, sources,
+timeline, undated e issues.
+
+Los campos opcionales de esta salida pueden contener null.
+Los intervalos utilizan end_exclusive.
+Los rangos de bytes también tienen límite final exclusivo.
+
+Los errores de entrada/salida y referencias inválidas producen
+status igual a error y un código de salida distinto de cero.
+
+Este ejecutable procesa un lote por ejecución.
+No implementa todavía el contrato integrate_source por línea.

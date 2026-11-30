@@ -19,13 +19,28 @@ library
         Halley.Energy
         Halley.Radio
         Halley.Logbook
-        Halley.Timeline
         Halley.CrossChecks
+        Halley.Timeline
+        Halley.Json
     build-depends:
         base >= 4.18 && < 5,
         text >= 2.0 && < 3,
         time >= 1.12 && < 2,
         bytestring >= 0.11 && < 0.13,
         aeson >= 2.1 && < 3
+    default-language: Haskell2010
+    ghc-options: -Wall
+
+executable halley-integrador
+    hs-source-dirs: app
+    main-is: Main.hs
+    build-depends:
+        base >= 4.18 && < 5,
+        halley-integrador,
+        text,
+        time,
+        bytestring,
+        aeson,
+        filepath
     default-language: Haskell2010
     ghc-options: -Wall

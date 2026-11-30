@@ -564,3 +564,69 @@ No afirmar imposibilidad cuando el mapa está incompleto.
 Conectar Java y referencias reales de PostgreSQL.
 Exponer las otras consultas y completar el razonamiento forense.
 Las pruebas de recorridos JSON utilizaron datos sintéticos.
+
+## HAL-015 — Integración inicial Java–Prolog
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-015-integracion-java-prolog
+Estado: comunicación automática comprobada
+
+### Decisión
+
+Java inicia Prolog mediante ProcessBuilder e intercambia
+mensajes JSON por tuberías UTF-8.
+
+Los diagnósticos utilizan stderr.
+El cliente limita la espera y cierra el proceso al terminar.
+
+Se adelanta esta integración respecto del simulador
+para comprobar la comunicación entre componentes.
+
+### Comprobaciones
+
+- Compilación de las clases Java.
+- Ping automático satisfactorio.
+- Lectura de ocho puertas desde estacion.csv.
+- Consulta automática COM a GEN en 240 segundos.
+- Respuesta con ruta y referencias por hash de archivo y línea.
+
+### Límites y pendientes
+
+La demostración lee el CSV directamente en Java de forma provisional.
+Haskell mantiene la responsabilidad de integración definitiva.
+
+Java todavía no interpreta ni valida el JSON de respuesta.
+La revisión usada es una etiqueta de demostración.
+Faltan conexión con Haskell, PostgreSQL y persistencia de consultas.
+No se ha comprobado todavía la recuperación del cliente ante fallas.
+
+## HAL-016 — Ejecutable JSON de Haskell
+
+Fecha de registro: AAAA-MM-DD
+Rama: feature/HAL-016-ejecutable-haskell
+Estado: ejecutable compilado y salida comprobada
+
+### Decisión
+
+Publicar un ejecutable que recibe el directorio de fuentes
+y la fecha de contexto, y devuelve un documento JSON.
+
+Separar la lectura de archivos del procesamiento puro.
+Representar eventos y anomalías mediante campos JSON estructurados.
+
+Los campos opcionales ausentes pueden representarse con null.
+
+### Comprobaciones
+
+- Compilación y enlace satisfactorios.
+- PowerShell interpreta la salida con ConvertFrom-Json.
+- Seis personas, ocho puertas y seis fuentes de evidencia.
+- Cincuenta y cinco eventos fechados y uno sin hora definida.
+- Nueve anomalías, incluida la discrepancia entre energía y radio.
+
+### Pendientes
+
+Integración con Java y persistencia en PostgreSQL.
+Incorporar las resoluciones de identidad a la salida.
+Completar el tratamiento de referencias inválidas:
+actualmente detienen la ejecución con un error explícito.
