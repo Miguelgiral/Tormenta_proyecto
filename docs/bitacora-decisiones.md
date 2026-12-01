@@ -1032,3 +1032,51 @@ ubicación queda determinada. Los conteos se aplican solo en instantes
 con lecturas de todos los módulos con sensor.
 El léxico de testimonios cubre las frases del anexo y variantes simples.
 Falta conectar estas preguntas a Java, a la interfaz y a las alertas.
+
+
+## HAL-030 — Servicio Java para preguntas forenses
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-030-servicio-forense-java
+Estado: consultas y alertas forenses comprobadas contra PostgreSQL
+
+### Decisiones
+
+Crear ForensicQueryService para los cinco tipos de HAL-027.
+Java no interpreta la evidencia: arma la instantánea, delega en Prolog,
+valida el contrato y guarda solicitud, respuesta y propietario en la
+misma transacción.
+
+La instantánea incluye puertas, personal con sus accesos y los eventos
+de tipos conocidos. Los eventos sin hora conservan su texto temporal y
+el año de contexto, tomado de la primera hora exacta de la integración.
+
+Exponer POST /api/forensic-queries y reevaluar estas preguntas en
+AlertWorker con el mismo servicio.
+
+### Alternativas descartadas
+
+- Un endpoint por tipo de pregunta: duplicaba validación y guardado;
+  se eligió un único endpoint con type y parameters validados.
+- Reenviar el JSON de parámetros tal como llega: permitía campos
+  extra en la solicitud guardada. Se reconstruye solo con los campos
+  conocidos.
+
+### Comprobaciones
+
+- Compilación de todas las clases con javac y Jackson.
+- Base de prueba con las migraciones 001 a 012 y los datos del anexo
+  cargados como eventos de una integración completada.
+- who_used_card, where_person, door_opened, testimony_check y
+  who_in_module responden y quedan guardadas en consulta_ejecucion.
+- Módulo inválido rechazado por Prolog e intervalo invertido rechazado
+  por Java, ambos como IllegalArgumentException (HTTP 400).
+- Suscripción a who_in_module EXT; al publicar una integración hija con
+  un cruce sintético por P8, AlertWorker creó una única alerta 1 → 2.
+
+### Límites y pendientes
+
+La ruta de swipl sigue fija como en los demás servicios; el arranque
+unificado (colaborador 3) debe externalizarla.
+Las preguntas usan la vista original; las correcciones (colaborador 2)
+deberán llegar a la instantánea antes de enviarla a Prolog.

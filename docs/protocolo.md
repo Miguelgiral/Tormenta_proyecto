@@ -407,6 +407,29 @@ porta su titular) y testimonios (indicios). Los estados por persona o
 módulo son possible o excluded; un excluded indica si se debe a
 hard_evidence o a under_hypothesis.
 
+### HTTP: POST /api/forensic-queries (HAL-030)
+
+Requiere Authorization: Bearer con la sesión del investigador.
+
+```json
+{
+  "integration_id": 1,
+  "type": "who_used_card",
+  "parameters": { "card": "LP-04", "from_epoch": 2254780800, "to_epoch": 2254791600 }
+}
+```
+
+Java valida el tipo y los parámetros, reenvía solo los campos conocidos,
+construye la instantánea (puertas, personal con accesos y eventos de la
+integración) en una transacción REPEATABLE READ y guarda solicitud y
+respuesta exactas antes de responder con HTTP 201.
+Una pregunta rechazada por Prolog con INVALID_REQUEST responde HTTP 400.
+
+El evaluador de alertas repite la misma pregunta sobre cada
+publicación posterior y crea una alerta solo para el investigador
+suscrito cuando cambian outcome, findings, evidence_ids,
+assumptions o limitations.
+
 ## Ejecutable Haskell
 
 Uso:

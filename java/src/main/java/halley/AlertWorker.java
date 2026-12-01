@@ -223,9 +223,22 @@ public final class AlertWorker {
                                         investigator
                                 );
 
-                    default ->
-                        throw new IOException(
-                                "Tipo de pregunta no soportado por el evaluador.");
+                    default -> {
+                        String type = question.path("type").asText();
+
+                        if (!ForensicQueryService.TYPES.contains(type)) {
+                            throw new IOException(
+                                    "Tipo de pregunta no soportado por el evaluador.");
+                        }
+
+                        currentResponse =
+                                new ForensicQueryService(password).evaluate(
+                                        nextIntegration,
+                                        type,
+                                        parameters,
+                                        investigator
+                                );
+                    }
                 }
 
                 UUID currentQuery = UUID.fromString(
