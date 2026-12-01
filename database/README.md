@@ -28,9 +28,14 @@ Desde la raíz del repositorio, ejecutar los archivos en este orden:
 10. 010_publicacion_vivo.sql
 11. 011_suscripciones_alertas.sql
 12. 012_sesiones_investigadores.sql
+13. 013_correcciones_revisiones.sql
 
 La comprobación del procesamiento está en
 verificar_procesamiento_vivo.sql.
+
+La comprobación de las correcciones y revisiones está en
+verificar_correcciones.sql. Requiere al menos una integración
+completada y termina en ROLLBACK, sin dejar rastro.
 
 Después de crear halley_java, configurar su contraseña con
 \password halley_java desde una sesión administrativa de psql.
@@ -68,9 +73,11 @@ Se han definido:
 
 Todavía no se han cargado los datos del caso ni conectado Java.
 
-La custodia, las correcciones, las revisiones, las consultas,
-las suscripciones y la recepción en vivo se implementarán
-en sus respectivas etapas.
+La custodia, las consultas, las suscripciones y la recepción en vivo
+están implementadas. Las correcciones versionadas y las revisiones
+inmutables se añaden en 013_correcciones_revisiones.sql: una corrección
+se guarda aparte, la vista corregida es una integración hija y una
+revisión publicada es una fila inmutable sellada con un hash.
 
 ## Credenciales
 
