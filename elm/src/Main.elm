@@ -1,6 +1,7 @@
 module Main exposing (main)
 
 import Browser
+import EventDetails
 import Html exposing (Html, button, div, form, h1, h2, h3, input, label, li, option, p, pre, select, table, tbody, td, text, th, thead, tr, ul)
 import Html.Attributes exposing (class, disabled, max, min, placeholder, selected, type_, value)
 import Html.Events exposing (onClick, onInput, onSubmit)
@@ -393,6 +394,8 @@ view model =
                                 ++ " "
                                 ++ event.kind
                                 ++ " "
+                                ++ EventDetails.kindLabel event.kind
+                                ++ " "
                                 ++ Encode.encode 0 event.details
                             )
                         )
@@ -596,10 +599,10 @@ eventRow event =
             , div [ class "muted" ]
                 [ text (Maybe.withDefault "" event.originalTime) ]
             ]
-        , td [] [ text event.precision ]
-        , td [] [ text event.kind ]
+        , td [] [ text (EventDetails.precisionLabel event.precision) ]
+        , td [] [ text (EventDetails.kindLabel event.kind) ]
         , td []
-            [ div [] [ text (Encode.encode 0 event.details) ]
+            [ EventDetails.view event.details
             , div [ class "muted" ] [ text event.id ]
             ]
         ]

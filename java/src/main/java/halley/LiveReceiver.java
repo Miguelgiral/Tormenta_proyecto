@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -63,10 +62,7 @@ public final class LiveReceiver {
             );
         }
 
-        try (Connection connection = DriverManager.getConnection(
-                "jdbc:postgresql://127.0.0.1:5432/halley7",
-                "halley_java",
-                password)) {
+        try (Connection connection = LocalConfig.connect(password)) {
 
             connection.setAutoCommit(false);
 

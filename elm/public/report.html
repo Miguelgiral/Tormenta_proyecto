@@ -44,6 +44,8 @@
       padding: 12px;
     }
     .identifier { overflow-wrap: anywhere; font-size: 12px; }
+    .event-details { overflow-wrap: anywhere; }
+    .event-message { margin: 0; white-space: pre-wrap; }
     .error { color: #9b1828; }
     @media print {
       @page { size: A4; margin: 16mm; }
@@ -51,13 +53,14 @@
       .toolbar { display: none; }
       #app, article { padding: 0; margin: 0; max-width: none; }
       h1, h2, h3 { break-after: avoid; }
+      p, li { widows: 2; orphans: 2; }
       pre { font-size: 8pt; background: none; }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <button id="print-report" type="button">Imprimir / Guardar PDF</button>
+    <button id="print-report" type="button" disabled>Imprimir / Guardar PDF</button>
     <a href="/">Volver a investigación</a>
     <p>Espera a que termine de cargar el informe antes de imprimir.</p>
   </div>
@@ -79,10 +82,16 @@
       });
     }
 
-    document.getElementById("print-report").addEventListener(
-      "click",
-      () => window.print()
-    );
+    const printButton = document.getElementById("print-report");
+    const report = document.getElementById("app");
+    const reportObserver = new MutationObserver(() => {
+      if (report.querySelector("article")) {
+        printButton.disabled = false;
+        reportObserver.disconnect();
+      }
+    });
+    reportObserver.observe(report, { childList: true, subtree: true });
+    printButton.addEventListener("click", () => window.print());
   </script>
 </body>
 </html>

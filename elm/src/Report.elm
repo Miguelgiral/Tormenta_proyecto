@@ -1,6 +1,7 @@
 module Report exposing (main)
 
 import Browser
+import EventDetails
 import Html exposing (Html, article, div, h1, h2, h3, li, p, pre, section, text, ul)
 import Html.Attributes exposing (class)
 import Http
@@ -261,12 +262,20 @@ sourceView source =
 
 eventView : Event -> Html Msg
 eventView event =
+    let
+        kind =
+            Decode.decodeValue (Decode.field "type" Decode.string) event.details
+                |> Result.map EventDetails.kindLabel
+                |> Result.withDefault "Evento"
+    in
     div [ class "entry" ]
         [ h3 []
+            [ text kind ]
+        , p []
             [ text
                 (Maybe.withDefault "Sin hora determinada" event.start
                     ++ " · "
-                    ++ event.precision
+                    ++ EventDetails.precisionLabel event.precision
                 )
             ]
         , p [ class "identifier" ]
@@ -277,7 +286,7 @@ eventView event =
                     ++ event.key
                 )
             ]
-        , pre [] [ text (Encode.encode 2 event.details) ]
+        , EventDetails.view event.details
         , p [] [ text "Registros originales de soporte:" ]
         , pre [] [ text (Encode.encode 2 event.origins) ]
         ]

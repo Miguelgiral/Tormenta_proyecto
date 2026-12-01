@@ -3,12 +3,10 @@ package halley;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.io.Console;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -55,19 +53,7 @@ public final class LiveWorker {
             throw new IOException("No existe halley-live: " + executable);
         }
 
-        Console console = System.console();
-
-        if (console == null) {
-            throw new IOException("Ejecuta Java directamente en la terminal.");
-        }
-
-        char[] secret = console.readPassword(
-                "Contraseña PostgreSQL de halley_java: "
-        );
-
-        if (secret == null) {
-            throw new IOException("No se recibió contraseña.");
-        }
+        char[] secret = LocalConfig.password();
 
         try {
             LiveWorker worker = new LiveWorker(
@@ -80,11 +66,7 @@ public final class LiveWorker {
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(
-                "jdbc:postgresql://127.0.0.1:5432/halley7",
-                "halley_java",
-                password
-        );
+        return LocalConfig.connect(password);
     }
 
     private void run(boolean drain) throws Exception {

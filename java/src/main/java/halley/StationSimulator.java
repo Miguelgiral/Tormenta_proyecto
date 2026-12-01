@@ -27,14 +27,14 @@ public final class StationSimulator {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private static final Path QUEUE =
-            Path.of("datos/runtime/simulador").toAbsolutePath();
+            Path.of(LocalConfig.value("HALLEY_SIMULATOR_QUEUE", "datos/runtime/simulador")).toAbsolutePath();
 
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(2))
             .build();
 
     private static final URI ENDPOINT =
-            URI.create("http://127.0.0.1:8080/api/readings");
+            URI.create("http://127.0.0.1:" + LocalConfig.apiPort() + "/api/readings");
 
     private StationSimulator() {
     }

@@ -2,13 +2,11 @@ package halley;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import java.io.Console;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Arrays;
@@ -49,26 +47,9 @@ public final class EvidenceImporter {
                 Path.of(args[0]), originals
         );
 
-        Console console = System.console();
+        char[] password = LocalConfig.password();
 
-        if (console == null) {
-            throw new IOException(
-                    "Ejecuta Java directamente en la terminal de VS Code."
-            );
-        }
-
-        char[] password = console.readPassword(
-                "Contraseña PostgreSQL de halley_java: "
-        );
-
-        if (password == null) {
-            throw new IOException("No se recibió una contraseña.");
-        }
-
-        try (Connection connection = DriverManager.getConnection(
-                "jdbc:postgresql://127.0.0.1:5432/halley7",
-                "halley_java",
-                new String(password))) {
+        try (Connection connection = LocalConfig.connect(new String(password))) {
 
             connection.setAutoCommit(false);
 
