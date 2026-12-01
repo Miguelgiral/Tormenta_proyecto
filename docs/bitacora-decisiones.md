@@ -1080,3 +1080,47 @@ La ruta de swipl sigue fija como en los demás servicios; el arranque
 unificado (colaborador 3) debe externalizarla.
 Las preguntas usan la vista original; las correcciones (colaborador 2)
 deberán llegar a la instantánea antes de enviarla a Prolog.
+
+
+## HAL-031 — Preguntas forenses en la interfaz Elm
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-031-consultas-forenses-elm
+Estado: interfaz compilada; resúmenes comprobados con respuestas reales
+
+### Decisiones
+
+Añadir a Investigation.elm los cinco tipos de pregunta forense con
+campos propios: módulo, tarjeta, puerta, instante o intervalo.
+
+Escribir las horas como AAAA-MM-DD HH:MM[:SS] en UTC y convertirlas a
+segundos POSIX con funciones puras (días civiles de Hinnant), sin
+depender de la zona horaria del navegador.
+
+Mostrar un resumen por tipo de respuesta con decodificadores propios,
+los avisos del razonamiento y, debajo, el detalle completo en JSON.
+Si un decodificador falla, el resumen lo indica y el detalle se
+conserva.
+
+### Alternativas descartadas
+
+- Pedir los instantes como epoch, igual que la consulta térmica: era
+  propenso a errores durante la demostración.
+- Usar Time.Posix con la zona local: el caso está en UTC y la zona del
+  equipo cambiaría la pregunta enviada.
+
+### Comprobaciones
+
+- elm make de Main.elm, Report.elm e Investigation.elm sin errores.
+- En elm repl: 2041-06-14 01:39:47 → 2254786787 y de vuelta; también
+  1970-01-01 y el 29 de febrero de 2024. Un formato incompleto
+  devuelve Err.
+- forensicSummary sobre las respuestas de Prolog de los cinco tipos:
+  tarjeta perdida con candidato IV-07, DENEGADO como intento sin cruce,
+  caída térmica de P8 y discrepancia temporal del corte.
+
+### Límites y pendientes
+
+Las listas de tarjetas y puertas del formulario son fijas, como la de
+módulos ya existente. La suscripción a alertas reutiliza el botón
+existente, que también sirve para las preguntas forenses.
