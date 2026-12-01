@@ -5,6 +5,7 @@
     puerta/5
 ]).
 
+:- encoding(utf8).
 :- use_module(library(csv)).
 :- use_module(library(lists)).
 

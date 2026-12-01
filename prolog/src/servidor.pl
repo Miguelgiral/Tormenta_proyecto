@@ -7,6 +7,7 @@
 :- use_module(library(lists)).
 :- use_module(recorridos).
 :- use_module(protocolo_temperaturas).
+:- use_module(protocolo_forense).
 
 :- initialization(main, main).
 
@@ -83,6 +84,18 @@ ejecutar(evaluate_query, Solicitud, Payload) :-
     get_dict(type, Pregunta, temperature_below),
     !,
     evaluar_temperatura(Datos, Payload).
+
+ejecutar(evaluate_query, Solicitud, Payload) :-
+    get_dict(payload, Solicitud, Datos),
+    is_dict(Datos),
+    get_dict(question, Datos, Pregunta),
+    is_dict(Pregunta),
+    get_dict(type, Pregunta, Tipo),
+    pregunta_forense(Tipo),
+    !,
+    call_with_time_limit(4, evaluar_forense(Datos, Payload)).
+
+
 
 ejecutar(evaluate_query, Solicitud, Payload) :-
     !,

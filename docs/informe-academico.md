@@ -53,6 +53,6 @@ La [bitácora técnica](bitacora-decisiones.md) recoge las decisiones fechadas, 
 
 La importación de verificación produjo 56 eventos y 9 anomalías a partir de ocho archivos. En la prueba de recuperación, tres lecturas permanecieron en la cola local durante la caída de la API y se publicaron una sola vez tras el reinicio. Dos trabajadores recuperaron una reserva vencida y dos investigadores obtuvieron la misma conclusión con la misma evidencia en el contexto fijado.
 
-Esta versión corresponde al aporte local de HAL-029 sobre la base HAL-026. Las consultas personales completas y las correcciones versionadas se integrarán con los aportes de HAL-027 y HAL-028. Al reunir las tres ramas, el equipo debe actualizar este informe con los resultados de las pruebas finales y confirmar la rúbrica C1–C6.
+Esta versión reúne el arranque de HAL-029 y las consultas forenses incorporadas en HAL-027, HAL-030 y HAL-031. Los investigadores pueden consultar ocupantes, ubicaciones, uso de tarjetas, aperturas de puertas y testimonios desde Elm. Queda pendiente integrar las correcciones versionadas de HAL-028 y verificar la rúbrica C1–C6 con todos los aportes reunidos.
 
 **Uso de IA.** Se usó Codex para revisar el enunciado, preparar el arranque, elaborar las pruebas de robustez y redactar este borrador. El equipo valida las decisiones y explica sus resultados en la sustentación.
