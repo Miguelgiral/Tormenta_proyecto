@@ -960,7 +960,6 @@ Faltan pruebas de consultas simultáneas y fallas de trabajadores.
 Siguen pendientes correcciones versionadas, razonamiento
 forense completo y arranque unificado.
 
-
 ## HAL-027 — Consultas forenses completas en Prolog
 
 Fecha de registro: 2026-11-30
@@ -1033,6 +1032,40 @@ con lecturas de todos los módulos con sensor.
 El léxico de testimonios cubre las frases del anexo y variantes simples.
 Falta conectar estas preguntas a Java, a la interfaz y a las alertas.
 
+## HAL-029 · Arranque y robustez
+
+Fecha de registro: 2026-11-30
+
+Rama: feature/HAL-029-arranque-y-robustez
+
+### Decisiones y pruebas
+
+- **Arranque.** Se eligió un script de PowerShell que compila e inicia los
+  componentes y puede preparar una base dedicada en una instancia PostgreSQL
+  en ejecución. Se descartó aplicar las doce migraciones en una sola pasada.
+  La migración 010 exige que Java y Haskell hayan importado la evidencia
+  entre las migraciones 009 y 010. La importación desde cero registró ocho
+  fuentes, 56 eventos y nueve anomalías.
+- **Configuración.** Los puertos, la conexión JDBC y la ruta de SWI-Prolog
+  se obtienen de la configuración del proceso. La prueba con una base de
+  nombre distinto reveló que el permiso de conexión en SQL 005 apuntaba a
+  `halley7`. Se ajustó esa sentencia para conceder el mismo permiso en la
+  base de la sesión. Las instalaciones existentes conservan el permiso
+  que ya recibieron.
+- **Contexto compartido.** Se fijó `integration_id` para comparar las
+  consultas, pues resolver la integración activa en cada solicitud
+  permitiría que dos peticiones cercanas consulten publicaciones distintas.
+  Dos investigadores ejecutaron la misma consulta térmica mientras avanzaba
+  la publicación y obtuvieron los mismos hallazgos, evidencia y límites.
+- **Recuperación.** Se terminó el simulador con tres lecturas en disco y se
+  reinició con cero lecturas nuevas. El reenvío de los mismos bytes se
+  reconoció como duplicado. Se bloqueó la publicación para interrumpir un
+  trabajador con una reserva activa y se adelantó el vencimiento en la base
+  de prueba. Dos trabajadores recuperaron la reserva y publicaron tres
+  eventos, uno por UUID, con sus registros originales vinculados.
+- **Exportación.** El control de impresión se habilita cuando el informe
+  está cargado. Se exportó un informe de 33 páginas con Chromium y se
+  comprobó que incluyera cronología, anomalías, respuestas y su evidencia.
 
 ## HAL-030 — Servicio Java para preguntas forenses
 
@@ -1124,6 +1157,7 @@ conserva.
 Las listas de tarjetas y puertas del formulario son fijas, como la de
 módulos ya existente. La suscripción a alertas reutiliza el botón
 existente, que también sirve para las preguntas forenses.
+
 ## HAL-028 — Correcciones versionadas y custodia
 
 Fecha de registro: 2026-11-30

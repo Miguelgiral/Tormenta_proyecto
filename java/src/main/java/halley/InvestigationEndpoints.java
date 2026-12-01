@@ -137,7 +137,7 @@ public final class InvestigationEndpoints {
                                     body.path("parameters"),
                                     investigator.id()
                             ));
-                }                
+                }
 
                 case "/api/subscriptions" -> {
                     requireMethod(exchange, "POST");

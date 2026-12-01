@@ -10,7 +10,11 @@ CREATE ROLE halley_app
     NOREPLICATION
     NOBYPASSRLS;
 
-GRANT CONNECT ON DATABASE halley7 TO halley_app;
+DO $$
+BEGIN
+    EXECUTE format('GRANT CONNECT ON DATABASE %I TO halley_app', current_database());
+END;
+$$;
 GRANT USAGE ON SCHEMA halley TO halley_app;
 
 -- Lectura e inserción de evidencia; no modificación ni eliminación.

@@ -58,23 +58,69 @@ delimitados por líneas.
 Cada rama se incorpora a develop mediante un pull request.
 La bitácora se actualiza durante el desarrollo.
 
-## Estado actual
+## Arranque local en Windows
 
-## Estado actual
+Requisitos previos:
 
-- HAL-001: estructura inicial integrada.
-- HAL-002: arquitectura, contratos iniciales y modelo conceptual documentados.
-- HAL-003: ocho archivos del anexo incorporados y procedencia documentada.
-- HAL-004: esquema inicial de PostgreSQL creado y ejecutado.
-  Incluye referencias, fuentes, registros, integración, eventos y anomalías.
-  Se comprobaron dos restricciones con datos de prueba revertidos.
+- JDK 21 o superior con `java` y `javac` en `PATH`.
+- GHC y Cabal en `PATH`. La primera compilación puede requerir `cabal update`.
+- SWI-Prolog. Si `swipl` no está en `PATH`, el script busca la instalación de Windows bajo `Program Files` o acepta `-Swipl` con la ruta del ejecutable.
+- Node.js 18 o superior con `npm.cmd` en `PATH`.
+- Una instancia local en ejecución de PostgreSQL 18. Para inicializar el esquema se requiere `psql` y una cuenta administradora. [Preparación de PostgreSQL](database/README.md).
+- Acceso a los repositorios de dependencias para la primera compilación.
 
-Todavía no se han cargado los datos del caso en PostgreSQL
-ni se ha implementado la conexión con Java.
+Desde la raíz de `Tormenta_proyecto`, para inicializar una instalación nueva:
 
-El sistema completo todavía no es ejecutable.
-El comando de arranque se documentará cuando estén integrados
-los componentes.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar.ps1 -InitializeDatabase -Psql 'C:\Program Files\PostgreSQL\18\bin\psql.exe'
+```
 
-Las instrucciones de preparación de PostgreSQL están en
-[database/README.md](database/README.md).
+El script solicita la contraseña de `halley_java` y, al inicializar, la administrativa. Crea la base si hace falta, aplica SQL 001–009, importa los ocho archivos con Haskell y Java y después aplica SQL 010–012. En una base inicializada, usa el mismo comando sin `-InitializeDatabase` ni `-Psql`:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\iniciar.ps1
+```
+
+Abre [http://127.0.0.1:3000](http://127.0.0.1:3000). El comando compila los componentes, inicia la API, los trabajadores y Elm, y lanza el simulador. Java invoca Haskell y Prolog automáticamente. Detén los procesos con **Ctrl+C**. Los registros de cada arranque quedan en `datos/runtime/arranque-*/`.
+
+| Ajuste | Parámetro o variable | Valor inicial |
+| --- | --- | --- |
+| Servidor, puerto y base PostgreSQL | `-DbHost`, `-DbPort`, `-Database` | `127.0.0.1`, `5432`, `halley7` |
+| Cuenta inicializadora | `-AdminUser` | `postgres` |
+| Ejecutables locales | `-Psql`, `-Swipl` | Búsqueda en `PATH` y ruta de respaldo para Prolog |
+| Puertos de API e interfaz | `-ApiPort`, `-WebPort` | `8080`, `3000` |
+| Número e intervalo de lecturas | `-Readings`, `-IntervalMs` | 9 lecturas, 2000 ms |
+| Contraseñas del proceso | `HALLEY_DB_PASSWORD`, `PGPASSWORD` | Entrada oculta cuando se requieren |
+| Cola del simulador | `HALLEY_SIMULATOR_QUEUE` | `datos/runtime/simulador` |
+
+`-Readings 0` permite vaciar una cola previa sin generar lecturas. Con `-SmokeTest`, el script verifica la API mediante Elm, comprueba que la interfaz responde, espera la confirmación de la cola y detiene los procesos.
+
+## Prueba de robustez
+
+Requiere Python 3.9 o superior y una base aislada ya inicializada. Ejecuta el arranque con `-Readings 0 -SmokeTest` para compilar y comprobar la instalación sin lecturas de demostración. Detén cualquier arranque que está conectado a la misma base antes de la prueba.
+
+```powershell
+$psql = 'C:\Program Files\PostgreSQL\18\bin\psql.exe'
+$secret = Read-Host 'Contraseña de halley_java para la base de prueba' -AsSecureString
+$env:HALLEY_DB_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
+$env:HALLEY_SWIPL = 'C:\Program Files\swipl\bin\swipl.exe'
+Push-Location haskell
+try {
+    $live = cabal --store-dir=dist-newstyle/store list-bin exe:halley-live
+} finally {
+    Pop-Location
+}
+try {
+    python .\scripts\verificar-robustez.py --database halley_pruebas --psql $psql --live $live
+} finally {
+    Remove-Item Env:HALLEY_DB_PASSWORD
+    $secret.Dispose()
+}
+```
+
+La prueba registra usuarios y lecturas sintéticas en la base indicada. Comprueba la recuperación de la cola, los reenvíos idempotentes, una caída con reserva activa, la recuperación de la reserva vencida y la publicación con dos trabajadores. Compara consultas térmicas simultáneas con el mismo `integration_id`. Ese ID fija su contexto compartido mientras se publican nuevas integraciones. La comparación incluye hallazgos y evidencia, y cada consulta conserva su identificador individual. La prueba acepta `--db-port`, `--db-host` y `--api-port`.
+
+## Entrega
+
+- [Informe académico](docs/informe-academico.md)
+- [Guion de demostración y revisión del PDF del caso](docs/demostracion.md)

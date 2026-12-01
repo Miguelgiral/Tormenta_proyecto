@@ -4,10 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import java.io.Console;
 import java.io.IOException;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -34,19 +32,7 @@ public final class AlertWorker {
             throw new IllegalArgumentException("Uso: AlertWorker [--once]");
         }
 
-        Console console = System.console();
-
-        if (console == null) {
-            throw new IOException("Ejecuta Java desde la terminal.");
-        }
-
-        char[] secret = console.readPassword(
-                "Contraseña PostgreSQL de halley_java: "
-        );
-
-        if (secret == null) {
-            throw new IOException("No se recibió contraseña.");
-        }
+        char[] secret = LocalConfig.password();
 
         try {
             new AlertWorker(new String(secret)).run(args.length == 1);
@@ -56,11 +42,7 @@ public final class AlertWorker {
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(
-                "jdbc:postgresql://127.0.0.1:5432/halley7",
-                "halley_java",
-                password
-        );
+        return LocalConfig.connect(password);
     }
 
     private void run(boolean once) throws Exception {

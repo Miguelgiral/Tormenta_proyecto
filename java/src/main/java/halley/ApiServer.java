@@ -8,13 +8,11 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
-import java.io.Console;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -36,19 +34,7 @@ public final class ApiServer {
     }
 
     public static void main(String[] args) throws Exception {
-        Console console = System.console();
-
-        if (console == null) {
-            throw new IOException("Ejecuta el servidor desde la terminal.");
-        }
-
-        char[] secret = console.readPassword(
-                "Contraseña PostgreSQL de halley_java: "
-        );
-
-        if (secret == null) {
-            throw new IOException("No se recibió una contraseña.");
-        }
+        char[] secret = LocalConfig.password();
 
         ApiServer application;
 
@@ -65,23 +51,19 @@ public final class ApiServer {
         }
 
         HttpServer server = HttpServer.create(
-                new InetSocketAddress("127.0.0.1", 8080), 0
+                new InetSocketAddress("127.0.0.1", LocalConfig.apiPort()), 0
         );
 
         server.createContext("/api/", application::handle);
         server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         server.start();
 
-        System.out.println("API disponible en http://127.0.0.1:8080");
+        System.out.println("API disponible en http://127.0.0.1:" + LocalConfig.apiPort());
         System.out.println("Detener con Ctrl+C.");
     }
 
     private Connection connect() throws SQLException {
-        Connection connection = DriverManager.getConnection(
-                "jdbc:postgresql://127.0.0.1:5432/halley7",
-                "halley_java",
-                password
-        );
+        Connection connection = LocalConfig.connect(password);
         connection.setReadOnly(true);
         return connection;
     }

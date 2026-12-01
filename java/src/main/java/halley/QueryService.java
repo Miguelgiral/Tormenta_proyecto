@@ -6,9 +6,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -47,10 +45,7 @@ public final class QueryService {
             );
         }
 
-        try (Connection connection = DriverManager.getConnection(
-                "jdbc:postgresql://127.0.0.1:5432/halley7",
-                "halley_java",
-                password)) {
+        try (Connection connection = LocalConfig.connect(password)) {
 
             connection.setTransactionIsolation(
                     Connection.TRANSACTION_REPEATABLE_READ
@@ -77,9 +72,7 @@ public final class QueryService {
                 String requestText = JSON.writeValueAsString(request);
                 String responseText;
 
-                try (PrologClient client = new PrologClient(
-                        Path.of("C:/Program Files/swipl/bin/swipl.exe"),
-                        Path.of("prolog/src/servidor.pl"))) {
+                try (PrologClient client = LocalConfig.prolog()) {
 
                     responseText = client.request(requestText, 5);
                 }

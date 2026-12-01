@@ -84,7 +84,7 @@ ejecutar(evaluate_query, Solicitud, Payload) :-
     get_dict(type, Pregunta, temperature_below),
     !,
     evaluar_temperatura(Datos, Payload).
-    
+
 ejecutar(evaluate_query, Solicitud, Payload) :-
     get_dict(payload, Solicitud, Datos),
     is_dict(Datos),

@@ -25,7 +25,8 @@ public final class PrologClient implements AutoCloseable {
     private boolean closed;
 
     public PrologClient(Path executable, Path script) throws IOException {
-        if (!Files.isRegularFile(executable)) {
+        boolean searchPath = executable.getParent() == null;
+        if (!searchPath && !Files.isRegularFile(executable)) {
             throw new IOException("No existe SWI-Prolog: " + executable);
         }
 
@@ -34,7 +35,7 @@ public final class PrologClient implements AutoCloseable {
         }
 
         ProcessBuilder builder = new ProcessBuilder(
-                executable.toAbsolutePath().toString(),
+                searchPath ? executable.toString() : executable.toAbsolutePath().toString(),
                 "-q",
                 "-s",
                 script.toAbsolutePath().toString()

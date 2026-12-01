@@ -2,24 +2,26 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
+const apiPort = Number(process.env.HALLEY_API_PORT || 8080);
+const webPort = Number(process.env.HALLEY_WEB_PORT || 3000);
 const publicDirectory = path.join(__dirname, "public");
 
 const server = http.createServer((request, response) => {
   const pathname = new URL(
     request.url,
-    "http://127.0.0.1:3000"
+    `http://127.0.0.1:${webPort}`
   ).pathname;
 
   if (pathname.startsWith("/api/")) {
     const proxy = http.request(
       {
         hostname: "127.0.0.1",
-        port: 8080,
+        port: apiPort,
         path: request.url,
         method: request.method,
         headers: {
           ...request.headers,
-          host: "127.0.0.1:8080"
+          host: `127.0.0.1:${apiPort}`
         }
       },
       (upstream) => {
@@ -99,6 +101,6 @@ server.on("error", (error) => {
   process.exitCode = 1;
 });
 
-server.listen(3000, "127.0.0.1", () => {
-  console.log("Interfaz: http://127.0.0.1:3000");
+server.listen(webPort, "127.0.0.1", () => {
+  console.log(`Interfaz: http://127.0.0.1:${webPort}`);
 });
