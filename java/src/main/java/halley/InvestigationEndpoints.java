@@ -24,7 +24,12 @@ public final class InvestigationEndpoints {
             "/api/subscriptions",
             "/api/alerts",
             "/api/alerts/read", "/api/temperature-queries",
-            "/api/forensic-queries"
+            "/api/forensic-queries",
+            // HAL-028: correcciones, revisiones y reconstrucción histórica.
+            "/api/corrections",
+            "/api/revisions",
+            "/api/revisions/original",
+            "/api/reconstruct"
     );
 
     private InvestigationEndpoints() {
@@ -176,6 +181,98 @@ public final class InvestigationEndpoints {
                                     investigator.id(), id.longValue()
                             )
                     );
+                }
+
+                case "/api/corrections" -> {
+                    requireMethod(exchange, "POST");
+                    JsonNode body = readBody(exchange);
+                    JsonNode integration = body.path("integration_id");
+
+                    if (!integration.isIntegralNumber()
+                            || !integration.canConvertToLong()
+                            || integration.longValue() <= 0) {
+                        throw new IllegalArgumentException(
+                                "integration_id debe ser un entero positivo."
+                        );
+                    }
+
+                    JsonNode application = body.path("application");
+
+                    if (!application.isObject()) {
+                        throw new IllegalArgumentException(
+                                "Falta el objeto 'application'."
+                        );
+                    }
+
+                    send(
+                            exchange, 201,
+                            new CorrectionService(password).apply(
+                                    integration.longValue(),
+                                    text(body, "agency"),
+                                    text(body, "reason"),
+                                    text(body, "target"),
+                                    application
+                            )
+                    );
+                }
+
+                case "/api/revisions" -> {
+                    requireMethod(exchange, "GET");
+
+                    send(
+                            exchange, 200,
+                            new RevisionQueryService(password)
+                                    .listRevisions()
+                    );
+                }
+
+                case "/api/revisions/original" -> {
+                    requireMethod(exchange, "POST");
+                    JsonNode body = readBody(exchange);
+                    JsonNode integration = body.path("integration_id");
+
+                    if (!integration.isIntegralNumber()
+                            || !integration.canConvertToLong()
+                            || integration.longValue() <= 0) {
+                        throw new IllegalArgumentException(
+                                "integration_id debe ser un entero positivo."
+                        );
+                    }
+
+                    send(
+                            exchange, 201,
+                            new CorrectionService(password).publishOriginal(
+                                    integration.longValue()
+                            )
+                    );
+                }
+
+                case "/api/reconstruct" -> {
+                    requireMethod(exchange, "POST");
+                    JsonNode body = readBody(exchange);
+
+                    UUID queryId;
+                    try {
+                        queryId = UUID.fromString(text(body, "query_id"));
+                    } catch (IllegalArgumentException invalid) {
+                        throw new Problem(
+                                400, "query_id no es un UUID válido."
+                        );
+                    }
+
+                    try {
+                        send(
+                                exchange, 200,
+                                new RevisionQueryService(password)
+                                        .reconstruct(queryId)
+                        );
+                    } catch (IOException communication) {
+                        throw new Problem(
+                                502,
+                                "No se pudo reejecutar la consulta: "
+                                        + communication.getMessage()
+                        );
+                    }
                 }
 
                 default -> throw new Problem(404, "Ruta inexistente.");

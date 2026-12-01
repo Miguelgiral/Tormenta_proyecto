@@ -39,9 +39,14 @@ Desde la raíz del repositorio, ejecutar los archivos en este orden:
 10. 010_publicacion_vivo.sql
 11. 011_suscripciones_alertas.sql
 12. 012_sesiones_investigadores.sql
+13. 013_correcciones_revisiones.sql
 
 La comprobación del procesamiento está en
 verificar_procesamiento_vivo.sql.
+
+La comprobación de las correcciones y revisiones está en
+`verificar_correcciones.sql`. Requiere al menos una integración completada
+y revierte sus datos de prueba al terminar.
 
 La comprobación de la importación está en verificar_importacion.sql.
 
@@ -75,8 +80,10 @@ Se han definido:
 - Anomalías y sus relaciones.
 
 La base guarda importaciones, consultas, suscripciones y publicaciones
-en vivo. Las correcciones y la revisión histórica formal corresponden
-al aporte HAL-028.
+en vivo. La migración 013 añade las correcciones versionadas y las
+revisiones inmutables de HAL-028. Cada corrección se guarda por separado,
+la vista corregida se registra como una integración hija y cada revisión
+publicada se sella con un hash.
 
 ## Credenciales
 
