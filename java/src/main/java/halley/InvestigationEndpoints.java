@@ -23,7 +23,8 @@ public final class InvestigationEndpoints {
             "/api/session",
             "/api/subscriptions",
             "/api/alerts",
-            "/api/alerts/read", "/api/temperature-queries"
+            "/api/alerts/read", "/api/temperature-queries",
+            "/api/forensic-queries"            
     );
 
     private InvestigationEndpoints() {
@@ -113,6 +114,25 @@ public final class InvestigationEndpoints {
                                     investigator.id()
                             ));
                 }
+                case "/api/forensic-queries" -> {
+                    requireMethod(exchange, "POST");
+                    JsonNode body = readBody(exchange);
+                    JsonNode integration = body.path("integration_id");
+
+                    if (!integration.isIntegralNumber()
+                            || !integration.canConvertToLong()) {
+                        throw new IllegalArgumentException(
+                                "integration_id debe ser entero.");
+                    }
+
+                    send(exchange, 201,
+                            new ForensicQueryService(password).evaluate(
+                                    integration.longValue(),
+                                    text(body, "type"),
+                                    body.path("parameters"),
+                                    investigator.id()
+                            ));
+                }                
 
                 case "/api/subscriptions" -> {
                     requireMethod(exchange, "POST");
