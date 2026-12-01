@@ -1124,3 +1124,77 @@ conserva.
 Las listas de tarjetas y puertas del formulario son fijas, como la de
 módulos ya existente. La suscripción a alertas reutiliza el botón
 existente, que también sirve para las preguntas forenses.
+## HAL-028 — Correcciones versionadas y custodia
+
+Fecha de registro: 2026-11-30
+Rama: feature/HAL-028-correcciones-versionadas
+Estado: base de datos comprobada con psql; servicios Java compilados
+
+### Decisiones
+
+Registrar cada corrección como una fila inmutable aparte (agencia,
+motivo, objetivo y datos de aplicación en JSON). La evidencia original
+nunca se modifica: los triggers de custodia de HAL-005 se reutilizan
+sobre las tablas nuevas.
+
+Materializar la vista corregida como una integración hija de la
+original. Se hereda la evidencia con SnapshotRepository.inherit y la
+corrección se aplica solo sobre la copia. La integración original y sus
+eventos quedan intactos, de modo que las vistas original y corregida
+coexisten y se pueden comparar.
+
+Formalizar la revisión como una fila con identidad propia, no como la
+etiqueta integration:N. Cada revisión identifica la integración, la
+versión de referencias y la vista, y se sella con el hash SHA-256 de su
+contenido observable (vista, integración y la secuencia ordenada de sus
+eventos). El sello hace la revisión comprobable además de protegerla
+con los triggers de inmutabilidad.
+
+Reconstruir una respuesta histórica reejecutando su solicitud exacta
+contra el motor sobre la misma integración, y comparar el desenlace, los
+hallazgos y la evidencia con los guardados. Recuperar el texto no
+demuestra el cálculo; reejecutarlo sí. Si el motor no reproduce la
+conclusión, la discrepancia se declara y se conserva la respuesta
+original entregada.
+
+Aplicar la corrección de reloj solo a los eventos de tarjeta del lector
+indicado, desplazando su tiempo y anotando el supuesto. Los demás
+objetivos se registran, pero no desplazan tiempos hasta acordar su
+interpretación con el colaborador 1.
+
+### Alternativas descartadas
+
+- Modificar los eventos de la integración original para aplicar la
+  corrección: viola la custodia. La corrección vive aparte y la vista
+  corregida es una integración nueva.
+- Guardar la revisión como una cadena integration:N calculada al vuelo:
+  no es inmutable ni comprobable. Se guarda una fila sellada con hash.
+- Considerar reconstruida una respuesta por recuperar su texto: no
+  prueba el cálculo. Se reejecuta la solicitud y se comparan resultados.
+
+### Comprobaciones
+
+- Migración 013 aplicada en orden tras 001-012 sobre una base con una
+  integración completada: sin errores.
+- verificar_correcciones.sql: ocho comprobaciones superadas —
+  corrección registrada, objetivo inválido rechazado, corrección
+  protegida ante UPDATE, revisión publicada, vista inválida rechazada,
+  revisión protegida ante DELETE y sello con formato de hash válido.
+- Triggers de inmutabilidad: UPDATE y DELETE rechazados sobre
+  halley.correccion y halley.revision con el mensaje de custodia.
+- CHECK de objetivo y de vista: valores fuera del conjunto permitido
+  rechazados.
+- Java: CorrectionService, RevisionQueryService e InvestigationEndpoints
+  compilan con javac 21 contra las clases del proyecto.
+
+### Límites y pendientes
+
+La compilación de Corrections.elm no se ejecutó en este entorno porque
+el registro de paquetes de Elm no era accesible; el módulo usa un
+subconjunto de las API ya empleadas por Investigation.elm y debe
+compilarse con elm make en el entorno del equipo antes de fusionar.
+
+El ajuste de los objetivos identidad_tarjeta y temperatura_sensor se
+registra pero todavía no desplaza evidencia; su efecto sobre las
+inferencias se acordará con el colaborador 1. Falta coordinar cómo la
+vista corregida llega al evaluador de alertas.
