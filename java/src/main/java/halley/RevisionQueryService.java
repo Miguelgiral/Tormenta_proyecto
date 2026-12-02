@@ -30,11 +30,7 @@ public final class RevisionQueryService {
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(
-                "jdbc:postgresql://127.0.0.1:5432/halley7",
-                "halley_java",
-                password
-        );
+        return LocalConfig.connect(password);
     }
 
     // Lista las revisiones publicadas, con su vista y, para las
@@ -152,9 +148,7 @@ public final class RevisionQueryService {
         // Volver a ejecutar la misma solicitud contra el motor.
         String replayedText;
 
-        try (PrologClient client = new PrologClient(
-                Path.of("C:/Program Files/swipl/bin/swipl.exe"),
-                Path.of("prolog/src/servidor.pl"))) {
+        try (PrologClient client = LocalConfig.prolog()) {
 
             replayedText = client.request(requestText, 5);
         }
@@ -162,16 +156,7 @@ public final class RevisionQueryService {
         JsonNode stored = JSON.readTree(storedResponseText);
         JsonNode replayed = JSON.readTree(replayedText);
 
-        // Se comparan los hallazgos y el desenlace, no los campos
-        // volátiles como el identificador de solicitud, que cambian en
-        // cada ejecución sin alterar la conclusión forense.
-        boolean reproduced =
-                stored.path("payload").path("outcome")
-                        .equals(replayed.path("payload").path("outcome"))
-                && stored.path("payload").path("findings")
-                        .equals(replayed.path("payload").path("findings"))
-                && stored.path("payload").path("evidence_ids")
-                        .equals(replayed.path("payload").path("evidence_ids"));
+        boolean reproduced = sameForensicResponse(stored, replayed);
 
         ObjectNode response = JSON.createObjectNode();
         response.put("query_id", queryId.toString());
@@ -185,11 +170,27 @@ public final class RevisionQueryService {
             // la discrepancia se declara en lugar de ocultarse.
             response.put(
                     "note",
-                    "El motor actual no reprodujo la conclusión histórica; "
+                    "El motor actual no reprodujo la respuesta forense histórica; "
                             + "se conserva la respuesta original entregada."
             );
         }
 
         return response;
+    }
+
+    static boolean sameForensicResponse(JsonNode stored, JsonNode replayed) {
+        if (!"ok".equals(stored.path("status").asText())
+                || !"ok".equals(replayed.path("status").asText())) {
+            return false;
+        }
+        JsonNode original = stored.path("payload");
+        JsonNode current = replayed.path("payload");
+        for (String field : java.util.List.of("outcome", "findings", "evidence_ids",
+                "assumptions", "limitations")) {
+            if (!original.hasNonNull(field) || !original.get(field).equals(current.get(field))) {
+                return false;
+            }
+        }
+        return true;
     }
 }

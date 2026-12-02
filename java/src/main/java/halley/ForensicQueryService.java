@@ -62,6 +62,9 @@ public final class ForensicQueryService {
         // Solo se reenvían los parámetros conocidos y validados.
         ObjectNode parameters = validParameters(type, rawParameters);
 
+        RevisionContext revisionContext =
+                RevisionContext.ensure(password, integrationId);
+
         try (Connection connection = LocalConfig.connect(password)) {
 
             connection.setTransactionIsolation(
@@ -104,6 +107,7 @@ public final class ForensicQueryService {
 
                 payload.set("snapshot", snapshot);
 
+                revisionContext.apply(request);
                 String requestText = JSON.writeValueAsString(request);
                 String responseText;
 
@@ -122,9 +126,9 @@ public final class ForensicQueryService {
                             version_referencia_id, vista,
                             solicitud_texto, solicitud
                         )
-                        VALUES (?, ?, ?, ?, 'original', ?, ?::jsonb)
+                        VALUES (?, ?, ?, ?, ?, ?, ?::jsonb)
                         """, queryId, requestId, integrationId,
-                        referenceVersion, requestText, requestText);
+                        referenceVersion, revisionContext.view(), requestText, requestText);
 
                 ReferenceRepository.execute(connection, """
                         INSERT INTO halley.respuesta_ejecucion
@@ -138,6 +142,7 @@ public final class ForensicQueryService {
                         VALUES (?, ?)
                         """, queryId, investigator);
 
+                RevisionContext.link(connection, request);
                 connection.commit();
 
                 // Se entrega solo después de confirmar el guardado.

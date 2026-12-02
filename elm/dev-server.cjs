@@ -59,7 +59,9 @@ const server = http.createServer((request, response) => {
     "/report.html": ["report.html", "text/html; charset=utf-8"],
     "/report.js": ["report.js", "application/javascript; charset=utf-8"],
     "/investigation.html": ["investigation.html", "text/html; charset=utf-8"],
-    "/investigation.js": ["investigation.js", "application/javascript; charset=utf-8"]
+    "/investigation.js": ["investigation.js", "application/javascript; charset=utf-8"],
+    "/corrections.html": ["corrections.html", "text/html; charset=utf-8"],
+    "/corrections.js": ["corrections.js", "application/javascript; charset=utf-8"]
   };
 
   const file = Object.hasOwn(files, pathname) ? files[pathname] : null;

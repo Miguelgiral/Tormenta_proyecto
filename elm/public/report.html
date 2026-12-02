@@ -13,7 +13,7 @@
       background: #e9eef5;
       line-height: 1.5;
     }
-    .toolbar, #app {
+    .toolbar, #report-container {
       max-width: 1100px;
       margin: auto;
       padding: 24px;
@@ -51,7 +51,7 @@
       @page { size: A4; margin: 16mm; }
       body { background: white; font-size: 10pt; }
       .toolbar { display: none; }
-      #app, article { padding: 0; margin: 0; max-width: none; }
+      #report-container, article { padding: 0; margin: 0; max-width: none; }
       h1, h2, h3 { break-after: avoid; }
       p, li { widows: 2; orphans: 2; }
       pre { font-size: 8pt; background: none; }
@@ -64,7 +64,7 @@
     <a href="/">Volver a investigación</a>
     <p>Espera a que termine de cargar el informe antes de imprimir.</p>
   </div>
-  <div id="app"></div>
+  <main id="report-container"><div id="app"></div></main>
   <script src="/report.js"></script>
   <script>
     const rawId = new URLSearchParams(window.location.search)
@@ -83,7 +83,7 @@
     }
 
     const printButton = document.getElementById("print-report");
-    const report = document.getElementById("app");
+    const report = document.getElementById("report-container");
     const reportObserver = new MutationObserver(() => {
       if (report.querySelector("article")) {
         printButton.disabled = false;

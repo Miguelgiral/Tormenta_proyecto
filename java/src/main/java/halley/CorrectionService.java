@@ -31,11 +31,7 @@ public final class CorrectionService {
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(
-                "jdbc:postgresql://127.0.0.1:5432/halley7",
-                "halley_java",
-                password
-        );
+        return LocalConfig.connect(password);
     }
 
     // Registra una corrección y construye la vista corregida a partir
@@ -261,71 +257,51 @@ public final class CorrectionService {
     ) throws SQLException {
 
         if (!"reloj_lector".equals(target)) {
-            // La corrección queda registrada y la vista corregida existe;
-            // el ajuste concreto de este objetivo se definirá con el
-            // colaborador 1 para sus inferencias.
-            return 0;
+            throw new IllegalArgumentException(
+                    "Este objetivo todavía no tiene una aplicación implementada."
+            );
         }
 
         JsonNode readerNode = applicationData.path("lector");
         JsonNode offsetNode = applicationData.path("desfase_segundos");
 
         if (!readerNode.isTextual()
-                || !offsetNode.isIntegralNumber()) {
+                || readerNode.asText().isBlank()
+                || !offsetNode.isIntegralNumber()
+                || !offsetNode.canConvertToInt()
+                || offsetNode.intValue() < -86400
+                || offsetNode.intValue() > 86400) {
             throw new IllegalArgumentException(
-                    "reloj_lector requiere 'lector' y 'desfase_segundos'."
+                    "Indica lector y desfase entero entre -86400 y 86400."
             );
         }
 
-        String reader = readerNode.asText();
-        long offsetSeconds = offsetNode.asLong();
-
-        if (offsetSeconds < -86400 || offsetSeconds > 86400) {
-            throw new IllegalArgumentException(
-                    "El desfase está fuera de rango."
-            );
-        }
-
-        // Los eventos de tarjeta guardan la puerta usada en datos->>'door'.
-        // Solo se ajustan los eventos de esa puerta en la copia corregida.
         try (PreparedStatement statement = connection.prepareStatement("""
-                UPDATE halley.evento
-                SET tiempo_inicio =
-                        tiempo_inicio + make_interval(secs => ?),
-                    tiempo_fin =
-                        tiempo_fin + make_interval(secs => ?),
-                    supuestos = supuestos || ?::jsonb
-                WHERE integracion_id = ?
-                  AND tipo = 'card_access'
-                  AND datos->>'door' = ?
-                  AND tiempo_inicio IS NOT NULL
+                SELECT halley.corregir_reloj_copia(?, ?, ?)
                 """)) {
 
-            ObjectNode note = JSON.createObjectNode();
-            note.put(
-                    "correccion",
-                    "reloj_lector " + reader
-                            + " desplazado " + offsetSeconds + "s"
-            );
+            statement.setLong(1, correctedId);
+            statement.setString(2, readerNode.asText());
+            statement.setInt(3, offsetNode.intValue());
 
-            statement.setLong(1, offsetSeconds);
-            statement.setLong(2, offsetSeconds);
-            statement.setString(3,
-                    JSON.createArrayNode().add(note).toString());
-            statement.setLong(4, correctedId);
-            statement.setString(5, reader);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    throw new SQLException(
+                            "La operación de corrección no devolvió resultado."
+                    );
+                }
 
-            return statement.executeUpdate();
+                return result.getInt(1);
+            }
         }
     }
-
     // Publica una revisión inmutable. El sello es el hash SHA-256 del
     // contenido observable de la revisión (integración, versión, vista
     // y la secuencia ordenada de sus eventos). Dos publicaciones del
     // mismo contenido producen el mismo sello; cualquier alteración lo
     // cambiaría, de modo que la revisión es comprobable además de
     // protegida por los triggers de inmutabilidad.
-    private UUID publishRevision(
+    static UUID publishRevision(
             Connection connection, long integrationId,
             long referenceVersion, String view, long correctionId
     ) throws SQLException {
@@ -362,7 +338,7 @@ public final class CorrectionService {
         return revisionId;
     }
 
-    private String sealOf(
+    private static String sealOf(
             Connection connection, long integrationId, String view
     ) throws SQLException {
 
