@@ -35,7 +35,16 @@ def wait_for(description, predicate, seconds=45):
 
 def stop(process):
     if process.poll() is None:
-        process.kill()
+        if os.name == "nt":
+            # El lanzador de Java de Windows puede iniciar la JVM en un proceso hijo.
+            result = subprocess.run(
+                ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                capture_output=True,
+            )
+            if result.returncode and process.poll() is None:
+                raise RuntimeError(f"No se pudo detener el árbol del proceso {process.pid}.")
+        else:
+            process.kill()
     process.wait(timeout=10)
 
 
@@ -190,8 +199,23 @@ def run(args):
                 first, second = [result.result(timeout=25) for result in results]
                 check(first[0] != second[0] and first[1] == second[1],
                       "Las consultas iguales en la misma integración devolvieron conclusiones distintas.")
-                check(first[1]["revision_id"] == f"integration:{historical}",
-                      "La consulta se ejecutó en una integración distinta de la seleccionada.")
+                for query_id, payload in (first, second):
+                    revision = str(UUID(payload["revision_id"]))
+                    query = str(UUID(query_id))
+                    check(sql(f"""
+                        SELECT count(*)
+                        FROM halley.consulta_ejecucion q
+                        JOIN halley.consulta_revision enlace
+                          ON enlace.consulta_id = q.id
+                        JOIN halley.revision r
+                          ON r.id = enlace.revision_id
+                        WHERE q.id = '{query}'
+                          AND q.integracion_id = {historical}
+                          AND r.id = '{revision}'
+                          AND r.integracion_id = q.integracion_id
+                          AND r.vista = q.vista
+                    """) == "1",
+                        "La consulta no coincide con su revision persistida.")
                 after = publication()[1]
                 overlap |= before < after
                 check(all(worker.poll() is None for worker in workers), "Un trabajador terminó.")

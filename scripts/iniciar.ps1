@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [switch]$InitializeDatabase,
     [switch]$SmokeTest,
@@ -184,7 +184,7 @@ ALTER ROLE halley_java PASSWORD :'password';
 
         $env:PGPASSWORD = $adminPassword
         $migrations = Get-ChildItem database -Filter '*.sql' |
-            Where-Object Name -Match '^01[0-2]_' | Sort-Object Name
+            Where-Object { $_.Name -match '^(\d{3})_' -and [int]$Matches[1] -ge 10 } | Sort-Object Name
         foreach ($migration in $migrations) {
             Invoke-Checked $psqlExe ($dbArgs + @('-f', $migration.FullName))
         }

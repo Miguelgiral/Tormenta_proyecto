@@ -45,6 +45,9 @@ public final class TemperatureQueryService {
             );
         }
 
+        RevisionContext revisionContext =
+                RevisionContext.ensure(password, integrationId);
+
         try (Connection connection = LocalConfig.connect(password)) {
 
             connection.setTransactionIsolation(
@@ -87,6 +90,7 @@ public final class TemperatureQueryService {
 
                 connection.commit();
 
+                revisionContext.apply(request);
                 String requestText = JSON.writeValueAsString(request);
                 String responseText;
 
@@ -107,9 +111,9 @@ public final class TemperatureQueryService {
                             version_referencia_id, vista,
                             solicitud_texto, solicitud
                         )
-                        VALUES (?, ?, ?, ?, 'original', ?, ?::jsonb)
+                        VALUES (?, ?, ?, ?, ?, ?, ?::jsonb)
                         """, queryId, requestId, integrationId,
-                        referenceVersion, requestText, requestText);
+                        referenceVersion, revisionContext.view(), requestText, requestText);
 
                 ReferenceRepository.execute(connection, """
                         INSERT INTO halley.respuesta_ejecucion
@@ -123,6 +127,7 @@ public final class TemperatureQueryService {
                         VALUES (?, ?)
                         """, queryId, investigator);
 
+                RevisionContext.link(connection, request);
                 connection.commit();
                 return response;
 

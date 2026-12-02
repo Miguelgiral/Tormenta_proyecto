@@ -63,7 +63,7 @@ public final class CaseReportData {
                                     java.time.OffsetDateTime.class
                             ).toInstant().toString()
                     );
-                    report.put("view", "original");
+                    report.put("view", RevisionContext.viewOf(connection, integrationId));
                 }
             }
 

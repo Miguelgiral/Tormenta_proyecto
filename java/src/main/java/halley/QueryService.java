@@ -45,6 +45,9 @@ public final class QueryService {
             );
         }
 
+        RevisionContext revisionContext =
+                RevisionContext.ensure(password, integrationId);
+
         try (Connection connection = LocalConfig.connect(password)) {
 
             connection.setTransactionIsolation(
@@ -69,6 +72,7 @@ public final class QueryService {
                 // La instantánea ya está en memoria.
                 connection.commit();
 
+                revisionContext.apply(request);
                 String requestText = JSON.writeValueAsString(request);
                 String responseText;
 
@@ -105,6 +109,7 @@ public final class QueryService {
                     ownerStatement.executeUpdate();
                 }
 
+                RevisionContext.link(connection, request);
                 connection.commit();
 
                 // Se entrega únicamente después de confirmar el guardado.
@@ -292,15 +297,16 @@ public final class QueryService {
                     version_referencia_id, vista,
                     solicitud_texto, solicitud
                 )
-                VALUES (?, ?, ?, ?, 'original', ?, ?::jsonb)
+                VALUES (?, ?, ?, ?, ?, ?, ?::jsonb)
                 """)) {
 
             statement.setObject(1, queryId);
             statement.setObject(2, requestId);
             statement.setLong(3, integrationId);
             statement.setLong(4, referenceVersion);
-            statement.setString(5, requestText);
+            statement.setString(5, request.path("payload").path("view").asText());
             statement.setString(6, requestText);
+            statement.setString(7, requestText);
             statement.executeUpdate();
         }
 

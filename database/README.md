@@ -40,6 +40,8 @@ Desde la raíz del repositorio, ejecutar los archivos en este orden:
 11. 011_suscripciones_alertas.sql
 12. 012_sesiones_investigadores.sql
 13. 013_correcciones_revisiones.sql
+14. 014_correccion_reloj_restringida.sql
+15. 015_proteger_contenido_revisiones.sql
 
 La comprobación del procesamiento está en
 verificar_procesamiento_vivo.sql.

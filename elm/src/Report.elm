@@ -13,6 +13,7 @@ type alias Report =
     { integration : Int
     , referenceVersion : Int
     , generatedAt : String
+    , view : String
     , sources : List Source
     , events : List Event
     , issues : List Issue
@@ -119,10 +120,11 @@ errorMessage problem =
 
 reportDecoder : Decode.Decoder Report
 reportDecoder =
-    Decode.map7 Report
+    Decode.map8 Report
         (Decode.field "integration_id" Decode.int)
         (Decode.field "reference_version" Decode.int)
         (Decode.field "generated_at" Decode.string)
+        (Decode.field "view" Decode.string)
         (Decode.field "sources" (Decode.list sourceDecoder))
         (Decode.field "events" (Decode.list eventDecoder))
         (Decode.field "issues" (Decode.list issueDecoder))
@@ -190,7 +192,7 @@ view model =
                         )
                     ]
                 , p [] [ text ("Datos obtenidos: " ++ report.generatedAt) ]
-                , p [] [ text "Vista original · Tiempos UTC" ]
+                , p [] [ text ((if report.view == "corrected" then "Vista corregida" else "Vista original") ++ " · Tiempos UTC") ]
                 , section []
                     [ h2 [] [ text "1. Alcance y resumen" ]
                     , p []
@@ -236,9 +238,9 @@ view model =
                 , section []
                     [ h2 [] [ text "6. Límites del sistema actual" ]
                     , p []
-                        [ text "Las consultas disponibles evalúan recorridos físicos. Todavía no evalúan conjuntamente permisos, energía, testimonios e identidad del portador." ]
+                        [ text "El investigador puede consultar recorridos, temperaturas, ocupación, tarjetas, puertas y testimonios. Una ruta posible expresa viabilidad física. La identidad del portador requiere evidencia adicional." ]
                     , p []
-                        [ text "La integración seleccionada aún no constituye una revisión publicada e inmutable. Las respuestas conservan su solicitud e instantánea originales." ]
+                        [ text "Las consultas conservan su revisión y su instantánea original. La vista del informe identifica si la integración incorpora correcciones." ]
                     ]
                 ]
 

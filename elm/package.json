@@ -1,9 +1,9 @@
-﻿{
+{
   "name": "halley7-interfaz",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "elm make src/Main.elm --output=public/elm.js && elm make src/Report.elm --output=public/report.js && elm make src/Investigation.elm --output=public/investigation.js",
+    "build": "elm make src/Main.elm --output=public/elm.js && elm make src/Report.elm --output=public/report.js && elm make src/Investigation.elm --output=public/investigation.js && elm make src/Corrections.elm --output=public/corrections.js",
     "start": "node dev-server.cjs"
   },
   "devDependencies": {

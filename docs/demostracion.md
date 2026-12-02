@@ -12,7 +12,7 @@
 
 Ejecutar la prueba del [README](../README.md#prueba-de-robustez) antes de la sustentación y conservar su salida. El escenario termina un simulador con tres archivos pendientes, reinicia la cola, reenvía las lecturas, interrumpe un trabajador con una reserva activa y recupera el trabajo con dos trabajadores. Dos investigadores envían la misma consulta térmica sobre un ID de integración fijo durante la publicación. Se comparan los campos forenses y se comprueba que los tres UUID tengan exactamente un evento en la integración activa.
 
-En la sustentación, mostrar la prueba de caída y concurrencia, o el escenario de corrección de reloj cuando esté integrado HAL-028. La modificación de la fecha de vencimiento en la prueba automatizada abrevia la espera de cinco minutos y solo se aplica en la base aislada.
+En la sustentación, mostrar la prueba de caída y concurrencia, o la corrección del reloj de P7. Con un ajuste de −60 segundos, el acceso pasa de 01:39:47 UTC en el original a 01:38:47 UTC en la copia. La modificación de la fecha de vencimiento en la prueba automatizada abrevia la espera de cinco minutos y solo se aplica en la base aislada.
 
 ## Preguntas individuales · 10 minutos
 
